@@ -59,7 +59,7 @@ const DataTable = observer(({
 
     if(!Load) { return; }
 
-    loadTimeout = setTimeout(() => setLoading(true), 350);
+    loadTimeout = setTimeout(() => setLoading(true), 550);
 
     Load({
       page: paginate ? page : 1,

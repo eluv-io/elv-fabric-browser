@@ -1796,13 +1796,13 @@ const ObjectInfo = observer(({tokenInfo, Reload}) => {
 
       <br/>
 
-      <LabelledField label="Library ID" hidden={object.isContentType}>
+      <LabelledField label="Library ID" hidden={object.isContentType} copyValue={objectStore.libraryId}>
         <Linkish className={S("inline-link")} to={UrlJoin("/content", objectStore.libraryId)}>
           {objectStore.libraryId}
         </Linkish>
       </LabelledField>
 
-      <LabelledField label="Object ID">
+      <LabelledField label="Object ID" copyValue={objectStore.objectId}>
         {object.id}
       </LabelledField>
 
@@ -1820,9 +1820,9 @@ const ObjectInfo = observer(({tokenInfo, Reload}) => {
         }
       </LabelledField>
 
-      <LabelledField key="contract-address" label="Contract Address">
+      <LabelledField key="contract-address" label="Contract Address" copyValue={object.contractAddress}>
         <Linkish className="inline-link" to={UrlJoin(location, "contract")}>
-          {objectStore.object.contractAddress}
+          {object.contractAddress}
         </Linkish>
       </LabelledField>
 

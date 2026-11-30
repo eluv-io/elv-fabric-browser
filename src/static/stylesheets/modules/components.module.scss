@@ -388,6 +388,7 @@
 
 .diff-container {
   display: flex;
+  font-size: 14px;
 
   .actions-container {
     display: flex;
@@ -479,5 +480,19 @@
 
   textarea {
     word-wrap: anywhere;
+  }
+}
+
+.block-loader {
+  position: relative;
+
+  &__overlay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-color: var(--background-primary);
   }
 }

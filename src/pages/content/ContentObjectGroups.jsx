@@ -205,17 +205,19 @@ export default observer(ContentObjectGroups);
 import {observer} from "mobx-react";
 import {useEffect, useState} from "react";
 import {groupStore, objectStore} from "@/stores";
-import {Checkbox, Select, Tabs, TextInput} from "@mantine/core";
+import {Checkbox, Loader, Select, Tabs, TextInput} from "@mantine/core";
 import {CreateModuleClassMatcher, EqualAddress, FormatAddress, ValidAddress} from "@/utils/Helpers";
-import {Button, CopyableField, IconButton, Linkish} from "@/components/Components";
+import {BlockLoader, Button, CopyableField, IconButton, Linkish} from "@/components/Components";
 import DataTable from "@/components/DataTable";
 import ImageIcon from "@/components/ImageIcon";
 import {FormModal} from "@/components/Form";
+import {useDebouncedValue} from "@mantine/hooks";
+import {Confirm} from "@/components/Confirm";
+import UrlJoin from "url-join";
 
 import GroupIcon from "@/assets/icons/groups.svg";
 import RemoveIcon from "@/assets/icons/trash.svg";
-import {useDebouncedValue} from "@mantine/hooks";
-import {Confirm} from "@/components/Confirm";
+import ManageIcon from "@/assets/icons/edit.svg";
 
 const S = CreateModuleClassMatcher();
 
@@ -235,18 +237,33 @@ const AddGroupForm = observer(({type, initialSelection, Reload, Close}) => {
     manage: false
   });
 
+  const [permissionsLoaded, setPermissionsLoaded] = useState(false);
   const [addressValid, setAddressValid] = useState(true);
   const [debouncedAddress] = useDebouncedValue(formData.address, 500);
 
   useEffect(() => {
+    const address = FormatAddress(formData.selectedAddress || formData.address);
+    const valid = !address || ValidAddress(address);
+
+    if(!address || !valid) {
+      setFormData({
+        ...formData,
+        see: false,
+        access: false,
+        manage: false
+      });
+
+      return;
+    }
+
+    setPermissionsLoaded(false);
+
     (
       type === "accessGroup" ?
         groupStore.AccessGroupGroupPermissions({contractAddress: groupStore.contractAddress}) :
         objectStore.ContentObjectGroupPermissions({objectId: objectStore.objectId})
     )
       .then(() => {
-        const address = FormatAddress(formData.selectedAddress || formData.address);
-
         const permissions = (
           type === "accessGroup" ?
             groupStore.accessGroup :
@@ -259,7 +276,8 @@ const AddGroupForm = observer(({type, initialSelection, Reload, Close}) => {
           access: !!permissions.includes("access"),
           manage: !!permissions.includes("manage")
         });
-      });
+      })
+      .finally(() => setTimeout(() => setPermissionsLoaded(true), 500));
   }, [debouncedAddress, formData.selectedAddress]);
 
   return (
@@ -268,7 +286,7 @@ const AddGroupForm = observer(({type, initialSelection, Reload, Close}) => {
         opened: true,
         centered: true
       }}
-      legend={`Add group to ${groupStore.accessGroup?.name}`}
+      legend={`Add group to ${type === "accessGroup" ? groupStore.accessGroup?.name : objectStore.object.name}`}
       onSubmit={async () => {
         await objectStore.UpdateContentObjectGroupPermissions({
           type,
@@ -326,7 +344,7 @@ const AddGroupForm = observer(({type, initialSelection, Reload, Close}) => {
       <div className={S("form-title")}>
         Permissions
       </div>
-      <div className={S("stack")}>
+      <BlockLoader loading={!permissionsLoaded} loaderSize="sm" className={S("stack")}>
         <Checkbox
           label="See"
           checked={formData.see}
@@ -342,7 +360,7 @@ const AddGroupForm = observer(({type, initialSelection, Reload, Close}) => {
           checked={formData.manage}
           onChange={event => setFormData({...formData, manage: event.target.checked})}
         />
-      </div>
+      </BlockLoader>
     </FormModal>
   );
 });
@@ -424,7 +442,7 @@ const ContentObjectGroups = observer(({type}) => {
             sortable: true,
             render: record => (
               <Linkish
-                onClick={() => setShowAddGroupForm(record.address)}
+                to={UrlJoin("~/access-groups", record.address)}
                 className={S("table-item")}
               >
                 <div className={S("table-item__icon")}><ImageIcon icon={GroupIcon}/></div>
@@ -445,13 +463,19 @@ const ContentObjectGroups = observer(({type}) => {
             hidden: type === "accessGroup" ?
               !(groupStore.accessGroup.isOwner || groupStore.accessGroup.isManager) :
               !objectStore.object.canEdit,
-            width: 50,
+            width: 100,
             render: record =>
               <div className={S("table-item", "table-item--actions")}>
                 <IconButton
+                  icon={ManageIcon}
+                  size="sm"
+                  title={`Manage permissions for '${record.name}'`}
+                  onClick={() => setShowAddGroupForm(record.address)}
+                />
+                <IconButton
                   icon={RemoveIcon}
                   size="sm"
-                  label={`Remove ${tab === "managers" ? "Manager" : "Member"}`}
+                  title={`Remove ${tab} permissions for '${record.name}'`}
                   onClick={async () => await Confirm({
                     title: "Remove Access Group Permission",
                     message: "Are you sure you want to remove this permission?",

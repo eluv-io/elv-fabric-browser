@@ -8,7 +8,6 @@ import {Loader} from "@mantine/core";
 import ImageIcon from "@/components/ImageIcon";
 
 import CopyIcon from "@/assets/icons/copy.svg";
-import {modals} from "@mantine/modals";
 
 const S = CreateModuleClassMatcher(ComponentStyles);
 
@@ -276,6 +275,21 @@ export const ToggleSection = observer(({label="Toggle", toggleOpen=false, indent
         !opened ? null :
           <div className={S("toggle-section__content", indent ? "indented" : "")}>
             {children}
+          </div>
+      }
+    </div>
+  );
+});
+
+// Loading overlay
+export const BlockLoader = observer(({loading, loaderSize="md", className="", children, ...props}) => {
+  return (
+    <div {...props} className={JoinClassNames(S("block-loader"), className)}>
+      {children}
+      {
+        !loading ? null :
+          <div className={S("block-loader__overlay")}>
+            <Loader size={loaderSize} className={S("block-loader__loader")} />
           </div>
       }
     </div>
