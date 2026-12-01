@@ -1,0 +1,139 @@
+.method-form {
+  margin-top: 20px;
+  border: 1px solid var(--color-border);
+  padding: 0 20px 20px;
+  width: 800px;
+  border-radius: 5px;
+}
+
+.events {
+  max-width: 1000px;
+
+  &__load {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 20px;
+  }
+}
+
+.event-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.event-logs {
+  &__copy {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+  }
+
+  &__raw {
+    position: relative;
+    font-size: 12px;
+    border: 1px solid var(--color-border-dark);
+    padding: 10px 20px;
+    font-family: var(--font-family-monospace);
+    background-color: var(--background-secondary);
+  }
+
+  &__events {
+    max-height: calc(100vh - 350px);
+    overflow-y: auto;
+  }
+
+  &__empty {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100px;
+    font-weight: 600;
+  }
+}
+
+.event {
+  border: 1px solid var(--color-border-dark);
+  padding: 10px;
+  font-size: 12px;
+  border-radius: 5px;
+  margin-bottom: 5px;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  &__title {
+    font-weight: 600;
+  }
+
+  &__info {
+    color: var(--color-text-tertiary);
+  }
+
+  &__logs {
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+  }
+}
+
+.event-log {
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  &__title {
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  &__info {
+    color: var(--color-text-tertiary);
+  }
+
+
+  &__field {
+    display: flex;
+    gap: 10px;
+
+    label {
+      min-width: 150px;
+    }
+  }
+}
+
+.watch-icon {
+  &--watching {
+    svg {
+      animation: watch-pulse 3s infinite normal;
+    }
+  }
+
+  &:hover {
+    svg {
+      color: var(--color-icon);
+    }
+  }
+}
+
+@keyframes watch-pulse {
+  from {
+    stroke: var(--color-icon-light);
+  }
+
+  to {
+    stroke: var(--color-text-highlight);
+  }
+}

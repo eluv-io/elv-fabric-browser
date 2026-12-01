@@ -368,6 +368,7 @@ import {useLocation} from "wouter";
 import Fabric from "@/client/Fabric";
 import AppFrame from "@/components/AppFrame";
 import {CreateModuleClassMatcher} from "@/utils/Helpers";
+import {PageLoader} from "@/components/Components";
 
 const S = CreateModuleClassMatcher(ContentObjectStyles);
 
@@ -520,11 +521,7 @@ const ContentObjectFormPage = observer(() => {
   }, [libraryStore.libraryId, objectStore.objectId]);
 
   if(!libraryStore.libraryId || (objectStore.objectId && !objectStore.objects[objectStore.objectId])) {
-    return (
-      <div className={S("page-loader")}>
-        <Loader />
-      </div>
-    );
+    return <PageLoader />;
   }
 
   const manageAppUrl = !objectStore.objectId ? undefined :

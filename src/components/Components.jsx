@@ -101,7 +101,7 @@ export const Button = observer(({
       </div>
       <Loader
         color={
-          variant === "primary" ? "white" :
+          ["primary", "secondary"].includes(variant) ? "white" :
             variant === "outline" ? "var(--color-text-highlight)" :
               "var(--color-icon)"
         }
@@ -167,8 +167,20 @@ export const CopyButton = ({value, size="md", className="", ...props}) => {
   );
 };
 
-export const CopyableField = ({children, value, alwaysVisible=true, smallIcon=true, className="", ...props}) => {
+export const CopyableField = ({
+  children,
+  value,
+  alwaysVisible=true,
+  smallIcon=true,
+  copyChildren=false,
+  className="",
+  ...props
+}) => {
   const [copied, setCopied] = useState(false);
+
+  if(copyChildren) {
+    value = children;
+  }
 
   return (
     <div
@@ -277,6 +289,14 @@ export const ToggleSection = observer(({label="Toggle", toggleOpen=false, indent
             {children}
           </div>
       }
+    </div>
+  );
+});
+
+export const PageLoader = observer(() => {
+  return (
+    <div className={S("page-loader")}>
+      <Loader />
     </div>
   );
 });

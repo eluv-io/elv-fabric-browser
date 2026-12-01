@@ -378,7 +378,8 @@ class LibraryStore {
 
     if(error) {
       this.rootStore.notificationStore.SetErrorMessage({
-        message: error
+        message: error,
+        fade: true
       });
     } else {
       return path;

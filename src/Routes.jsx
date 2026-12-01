@@ -1,8 +1,10 @@
-import {useEffect, useState} from "react";
+import {useEffect, useLayoutEffect, useState} from "react";
 import Fabric from "@/client/Fabric";
 import {observer} from "mobx-react";
 import {rootStore, routeStore} from "@/stores/index";
 import {Switch, Route, Redirect, useLocation, useParams} from "wouter";
+import Path from "path";
+import ErrorBoundary from "@/components/ErrorBoundary";
 
 import ContentLibrariesPage from "@/pages/content/ContentLibraries";
 import ContentLibraryPage from "@/pages/content/ContentLibrary";
@@ -17,6 +19,8 @@ import EventsPage from "@/pages/events/Events";
 import AccessGroupPage from "@/pages/access_groups/AccessGroup";
 import ContentLibraryForm from "@/pages/content/ContentLibraryForm";
 import ContentObjectForm from "@/pages/content/ContentObjectForm";
+import DeployedContractPage from "@/pages/contracts/deployed/DeployedContract";
+import DeployedContractEventsPage from "@/pages/contracts/deployed/DeployedContractEvents";
 
 /*
 import ContentLibraryPage from "@/pages/content/ContentLibrary";
@@ -52,21 +56,37 @@ import DeployedContractEventsPage from "@/pages/contracts/deployed/DeployedContr
 import EventsPage from "@/pages/events/Events";
  */
 
-const TestRoute = observer(({Component}) => {
+const DefaultRoute = () => {
+  const [location] = useLocation();
+
+  if(!location || location === "/") {
+    // Base route
+    return <Redirect to="/content" />;
+  } else {
+    // Keep going back until we hit a defined route
+    return <Redirect to={Path.dirname(location)} />;
+  }
+};
+
+const WatchedRouteComponent = observer(({Component}) => {
   const params = useParams();
   const [location] = useLocation();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     routeStore.UpdateRoute({path: location, params});
   }, [location, params]);
 
-  return <Component />;
+  return (
+    <ErrorBoundary>
+      <Component />
+    </ErrorBoundary>
+  );
 });
 
 const WatchedRoute = observer(({component, ...props}) => {
   return (
     <Route {...props}>
-      <TestRoute Component={component} />
+      <WatchedRouteComponent Component={component} />
     </Route>
   );
 });
@@ -92,16 +112,22 @@ const Router = observer(() => {
         <WatchedRoute exact path="/content/:libraryId/create" component={ContentObjectForm}/>
         <WatchedRoute exact path="/content/:libraryId/:objectId" component={ContentObjectPage}/>
         <WatchedRoute exact path="/content/:libraryId/:objectId/edit" component={ContentObjectForm}/>
-
-        <WatchedRoute exact path="/access-groups" component={AccessGroupsPage}/>
-        <WatchedRoute exact path="/access-groups/:contractAddress" component={AccessGroupPage}/>
+        <WatchedRoute exact path="/content/:libraryId/:objectId/contract" component={DeployedContractPage}/>
+        <WatchedRoute exact path="/content/:libraryId/:objectId/contract/events" component={DeployedContractEventsPage}/>
 
         <WatchedRoute exact path="/content-types" component={ContentTypesPage} />
         <WatchedRoute exact path="/content-types/:objectId" component={ContentObjectPage}/>
+        <WatchedRoute exact path="/content-types/:objectId/contract" component={DeployedContractPage}/>
+        <WatchedRoute exact path="/content-types/:objectId/contract/events" component={DeployedContractEventsPage}/>
+
+        <WatchedRoute exact path="/access-groups" component={AccessGroupsPage}/>
+        <WatchedRoute exact path="/access-groups/:contractAddress" component={AccessGroupPage}/>
+        <WatchedRoute exact path="/access-groups/:contractAddress/contract" component={DeployedContractPage}/>
+        <WatchedRoute exact path="/access-groups/:contractAddress/contract/events" component={DeployedContractEventsPage}/>
 
         <WatchedRoute exact path="/events" component={EventsPage} />
 
-        <Route><Redirect to="/content"/></Route>
+        <Route><DefaultRoute /></Route>
       </Switch>
   );
 

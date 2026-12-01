@@ -1,14 +1,17 @@
+import ContractStyles from "@/assets/stylesheets/modules/contract.module.scss";
+
 import React from "react";
 import EventLogs from "@/components/EventLogs";
-//import {Action, LoadingElement, IconButton, onEnterPressed} from "elv-components-js";
 import {observer} from "mobx-react";
+import {eventsStore} from "@/stores";
+import {Button, IconButton} from "@/components/Components";
+import {CreateModuleClassMatcher, onEnterPressed} from "@/utils/Helpers";
 
 import WatchIcon from "@/assets/icons/eye.svg";
 import StopWatchingIcon from "@/assets/icons/eye-off.svg";
+import {NumberInput, TextInput} from "@mantine/core";
 
-import {eventsStore} from "@/stores";
-import {Button, IconButton} from "@/components/Components";
-import {onEnterPressed} from "@/utils/Helpers";
+const S = CreateModuleClassMatcher(ContractStyles);
 
 class Events extends React.Component {
   constructor(props) {
@@ -50,10 +53,6 @@ class Events extends React.Component {
     }
   }
 
-  Loading() {
-    return (this.state.loading && !this.state.watchEvents) || this.state.filtering;
-  }
-
   HandleInputChange(event) {
     this.setState({
       [event.target.name]: parseInt(event.target.value)
@@ -92,6 +91,7 @@ class Events extends React.Component {
         this.setState({
           scrollToBottom: false
         }, async () => await this.Request({
+          cancelWatch: false,
           fromBlock: this.state.fromBlock
         }));
 
@@ -176,7 +176,7 @@ class Events extends React.Component {
   }
 
   async LoadMoreEvents() {
-    const range = this.props.contractAddress ? 500 : 10;
+    const range = this.props.contractAddress ? 1000 : 50;
     await this.Request({
       fromBlock: Math.max(1, this.state.fromBlock - range),
       toBlock: this.state.toBlock
@@ -189,7 +189,7 @@ class Events extends React.Component {
     if(this.state.fromBlock <= 1) { return null; }
 
     return (
-      <Button onClick={this.LoadMoreEvents}>
+      <Button size="sm" variant="secondary" onClick={this.LoadMoreEvents}>
         Load More Events
       </Button>
     );
@@ -198,47 +198,46 @@ class Events extends React.Component {
   FilterControls() {
     const watchIcon = this.state.watchEvents ? StopWatchingIcon : WatchIcon;
     const watchIconLabel = this.state.watchEvents ? "Stop Watching Events" : "Watch Events";
-    const watchIconClassname = this.state.watchEvents ? "watch-icon watching" : "watch-icon";
-    const request = () => this.Request({toBlock: this.state.toBlock, fromBlock: this.state.fromBlock, clear: true});
+    const watchIconClassname = this.state.watchEvents ? S("watch-icon", "watch-icon--watching") : S("watch-icon");
+    const Request = () => this.Request({toBlock: this.state.toBlock, fromBlock: this.state.fromBlock, clear: true});
+
     return (
-      <div className="event-controls">
-        <div className="control-group filter-group">
-          <input
-            name="filterInput"
-            className="event-filter"
-            value={this.state.filterInput}
-            onChange={this.HandleFilterChange}
-            placeholder="Filter"
-          />
-        </div>
-        <div className="control-group">
-          <label htmlFor="fromBlock">From</label>
-          <input
-            type="number"
-            name="fromBlock"
-            value={this.state.fromBlock}
-            onChange={this.HandleInputChange}
-            onKeyPress={onEnterPressed(request)}
-          />
+      <div className={S("event-controls")}>
+        <TextInput
+          label="Filter"
+          value={this.state.filterInput}
+          placeholder="Filter..."
+          onChange={this.HandleFilterChange}
+          onKeyDown={onEnterPressed(Request)}
+        />
+        <NumberInput
+          label="From"
+          name="fromBlock"
+          allowDecimal={false}
+          value={this.state.fromBlock}
+          min={0}
+          max={this.state.toBlock}
+          placeholder="From Block Number..."
+          onChange={value => this.setState({fromBlock: parseInt(value)})}
+          onKeyDown={onEnterPressed(Request)}
+        />
+        <NumberInput
+          label="To"
+          name="toBlock"
+          allowDecimal={false}
+          value={this.state.toBlock}
+          min={this.state.fromBlock}
+          placeholder="To Block Number..."
+          onChange={value => this.setState({toBlock: parseInt(value)})}
+          onKeyDown={onEnterPressed(Request)}
+        />
 
-          <label htmlFor="toBlock">To</label>
-          <input
-            type="number"
-            name="toBlock"
-            value={this.state.toBlock}
-            onChange={this.HandleInputChange}
-            onKeyPress={onEnterPressed(request)}
-          />
-        </div>
-
-        <div className="control-group action-group">
-          <Button onClick={request}>
-            Update
-          </Button>
-          <Button variant="secondary" onClick={this.Reset}>
-            Reset
-          </Button>
-        </div>
+        <Button onClick={Request}>
+          Update
+        </Button>
+        <Button variant="secondary" onClick={this.Reset}>
+          Reset
+        </Button>
 
         <IconButton
           icon={watchIcon}
@@ -257,16 +256,17 @@ class Events extends React.Component {
       eventsStore.events;
 
     return (
-      <div className="events page-content-container">
-        <div className="page-content">
-          { this.FilterControls()}
+      <div className={S("events")}>
+        { this.FilterControls()}
 
-          <EventLogs events={events} filter={this.state.filter} scrollToBottom={this.state.scrollToBottom}/>
+        <EventLogs
+          events={events}
+          filter={this.state.filter}
+          scrollToBottom={this.state.scrollToBottom}
+        />
 
-
-          <div className="load-more">
-            { this.LoadMoreEventsButton() }
-          </div>
+        <div className={S("events__load")}>
+          { this.LoadMoreEventsButton() }
         </div>
       </div>
     );

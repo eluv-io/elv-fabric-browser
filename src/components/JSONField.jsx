@@ -11,33 +11,24 @@ import JSONEditField from "@/components/JSONEditField";
 
 const S = CreateModuleClassMatcher(ComponentStyles);
 
-const JSONField = observer(({json, diffJson, DiffComponent, className=""}) => {
-  typeof json === "string" ? json = JSON.parse(json || "{}") : json;
+const JSONField = observer(({json, diffJson, rawOnly=false, DiffComponent, className=""}) => {
+  try {
+    typeof json === "string" ? json = JSON.parse(json || "{}") : json;
+  } catch(error) {
+    console.error(error);
+  }
 
   if(!json || Object.keys(json).length === 0) {
     return <pre className="content-object-data">{JSON.stringify(json, null, 2)}</pre>;
   }
 
-  const [viewType, setViewType] = useState("formatted");
+  const [viewType, setViewType] = useState(rawOnly ? "raw": "formatted");
 
   const length = JSON.stringify(json).length;
 
   let content;
   switch(viewType) {
     case "raw":
-      content = (
-        <pre className={S("json__raw", "monospace")}>
-          {
-            length > 25000000 ?
-              "Metadata too large to display" :
-              <>
-                {JSON.stringify(json, null, 2)}
-                <CopyButton size="sm" value={JSON.stringify(json, null, 2)} className={S("json__copy")} />
-              </>
-          }
-        </pre>
-      );
-
       content = (
         <>
           <JSONEditField
@@ -79,6 +70,14 @@ const JSONField = observer(({json, diffJson, DiffComponent, className=""}) => {
     default:
       content = <TraversableJson json={json}/>;
       break;
+  }
+
+  if(rawOnly) {
+    return (
+      <div className={JoinClassNames(S("json__content", "json__content--raw"), className)}>
+        {content}
+      </div>
+    );
   }
 
   return (

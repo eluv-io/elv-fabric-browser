@@ -72,9 +72,10 @@ class EventsStore {
       Math.max(0, Math.min(minBlock, toBlock + 1) - fromBlock)
       + Math.max(0, toBlock - Math.max(maxBlock, fromBlock - 1));
 
-    if(newBlocks > 500) {
+    if(newBlocks > 1000) {
       this.rootStore.notificationStore.SetErrorMessage({
-        message: "Maximum range is 500 blocks"
+        message: "Maximum range is 1000 blocks",
+        fade: true
       });
 
       return;

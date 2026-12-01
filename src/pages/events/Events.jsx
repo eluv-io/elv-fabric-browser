@@ -1,14 +1,13 @@
 import Events from "@/components/Events";
 import ActionsToolbar from "@/components/ActionsToolbar";
 import {observer} from "mobx-react";
+import {PageHeader} from "@/components/Components";
 
 const EventsPage = observer(() => {
   return (
-    <div className="page-container">
+    <div className="page-container page-container--no-padding">
       <ActionsToolbar/>
-      <div className="page-header-container">
-        <h3 className="page-header">Blockchain Events</h3>
-      </div>
+      <PageHeader header="Blockchain Events" />
       <Events/>
     </div>
   );

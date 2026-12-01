@@ -52,10 +52,12 @@ const Form = observer(({
               return;
             }
 
-            Close?.(true);
-
-            if(successPath) {
+            if(Close) {
+              Close?.(true);
+            } else if(successPath) {
               navigate(successPath);
+            } else {
+              setSubmitting(false);
             }
           } catch(error) {
             console.error(error);

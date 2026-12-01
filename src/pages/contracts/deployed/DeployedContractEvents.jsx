@@ -1,15 +1,14 @@
 import React from "react";
 import Path from "path";
-import {PageHeader} from "@/components/Page";
 import Events from "@/components/Events";
-import {AsyncComponent} from "elv-components-js";
 import {observer} from "mobx-react";
 import ActionsToolbar from "@/components/ActionsToolbar";
 
-import {contractStore} from "@/stores";
-import {eventsStore} from "@/stores";
+import {contractStore, routeStore} from "@/stores";
+import AsyncComponent from "@/components/AsyncComponent";
+import {PageHeader} from "@/components/Components";
 
-class DeployedContractEvents extends React.Component {
+class DeployedContractEventsPage extends React.Component {
   constructor(props) {
     super(props);
 
@@ -18,15 +17,15 @@ class DeployedContractEvents extends React.Component {
 
   PageContent() {
     return (
-      <div className="page-container contracts-page-container">
+      <div className="page-container page-container--no-padding">
         <ActionsToolbar
           showContentLookup={false}
           actions={[
             {
               label: "Back",
               type: "link",
-              path: Path.dirname(this.props.match.url),
-              className: "secondary"
+              path: Path.dirname(routeStore.path),
+              variant: "secondary"
             }
           ]}
         />
@@ -34,18 +33,11 @@ class DeployedContractEvents extends React.Component {
           header={contractStore.contract.name}
           subHeader={contractStore.contract.description}
         />
-        <div className="page-content-container">
-          <div className="page-content">
-            <div className="label-box">
-              <div className="contract-events">
-                <Events
-                  contractAddress={contractStore.contractAddress}
-                  abi={contractStore.contract.abi}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+
+        <Events
+          contractAddress={contractStore.contractAddress}
+          abi={contractStore.contract.abi}
+        />
       </div>
     );
   }
@@ -64,4 +56,4 @@ class DeployedContractEvents extends React.Component {
   }
 }
 
-export default observer(DeployedContractEvents);
+export default observer(DeployedContractEventsPage);

@@ -3,6 +3,7 @@ import {makeAutoObservable} from "mobx";
 class NotificationStore {
   notification;
   error;
+  fadeError = false;
   redirect = false;
 
   constructor(rootStore) {
@@ -17,10 +18,11 @@ class NotificationStore {
     this.redirect = redirect;
   }
 
-  SetErrorMessage({message, redirect=false}) {
+  SetErrorMessage({message, fade=false, redirect=false}) {
     this.notification = "";
     this.error = message;
     this.redirect = redirect;
+    this.fadeError = fade;
   }
 
   ClearMessage() {

@@ -1,14 +1,18 @@
+import ContractStyles from "@/assets/stylesheets/modules/contract.module.scss";
+
 import React from "react";
-import {LabelledField} from "@/components/LabelledField";
-import PropTypes from "prop-types";
-import {Bytes32ToUtf8} from "@/utils/Helpers";
+import {Bytes32ToUtf8, CreateModuleClassMatcher} from "@/utils/Helpers";
 import EventLogs from "@/components/EventLogs";
-import {Form} from "elv-components-js";
 import {observer} from "mobx-react";
 import {toJS} from "mobx";
 import {ContractTypes} from "@/utils/Contracts";
 
 import {contractStore} from "@/stores";
+import Form from "@/components/Form";
+import {Checkbox, NumberInput, Select, TextInput, Title} from "@mantine/core";
+import {LabelledField} from "@/components/Components";
+
+const S = CreateModuleClassMatcher(ContractStyles);
 
 class DeployedContractMethodForm extends React.Component {
   constructor(props) {
@@ -50,14 +54,14 @@ class DeployedContractMethodForm extends React.Component {
     });
   }
 
-  HandleMethodChange(event) {
+  HandleMethodChange(value) {
     this.setState({
-      method: event.target.value,
+      method: value,
       methodResults: undefined,
       transactionResults: undefined
     });
 
-    this.SetMethodInterface(event.target.value);
+    this.SetMethodInterface(value);
   }
 
   HandleInputChange(event) {
@@ -87,7 +91,7 @@ class DeployedContractMethodForm extends React.Component {
       contractStore.contract.abi :
       undefined;
 
-    const methodResults = await contractStore.CallContractMethod({
+    let results = await contractStore.CallContractMethod({
       contractAddress: contractStore.contractAddress,
       abi,
       methodName: this.state.method,
@@ -95,17 +99,9 @@ class DeployedContractMethodForm extends React.Component {
       value: funds
     });
 
-    this.setState({
-      methodResults
-    });
-  }
-
-  HandleComplete() {
     if(this.state.methodInterface.constant) {
       // Constant method called - format output with names from interface (if available)
       const outputInterface = this.state.methodInterface.outputs;
-
-      let results = this.state.methodResults;
 
       if(!Array.isArray(results)) {
         results = [results];
@@ -129,7 +125,6 @@ class DeployedContractMethodForm extends React.Component {
       });
     } else {
       // Transaction - display event info
-      let results = this.state.methodResults;
       if(!Array.isArray(results)) { results = [results]; }
 
       this.setState({
@@ -139,86 +134,99 @@ class DeployedContractMethodForm extends React.Component {
     }
   }
 
+  HandleComplete() {
+
+  }
+
   ContractMethodSelection() {
     // Collect and sort methods
     const constantMethods = this.state.contractMethods
       .filter(element => element.constant)
-      .sort((a, b) => a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1);
+      .map(m => m.name)
+      .filter((x, i, a) => a.indexOf(x) === i)
+      .sort((a, b) => a.toLowerCase() < b.toLowerCase() ? -1 : 1);
 
-    const transactions = this.state.contractMethods
+    const transactionMethods = this.state.contractMethods
       .filter(element => !element.constant)
-      .sort((a, b) => a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1);
-
-    // Create lists of options
-    let constantOptions = constantMethods.map(method => {
-      return <option key={"method-option-" + method.name} value={method.name}>{method.name}</option>;
-    });
-
-    let transactionOptions = transactions.map(method => {
-      return <option key={"method-option-" + method.name} value={method.name}>{method.name}</option>;
-    });
-
-    // Add preceding labels
-    constantOptions.unshift(
-      <option disabled={true} key="method-option-constant-label">CONSTANTS</option>
-    );
-
-    transactionOptions.unshift(
-      <option disabled={true} key="method-option-transaction-label">TRANSACTIONS</option>
-    );
-
-    // Collect into single list and add initial "unselected" option
-    const allOptions = [<option key="method-option-select-prompt" value="">[Select a Method]</option>]
-      .concat(constantOptions.concat(transactionOptions));
+      .map(m => m.name)
+      .filter((x, i, a) => a.indexOf(x) === i)
+      .sort((a, b) => a.toLowerCase() < b.toLowerCase() ? -1 : 1);
 
     return (
-      <select name="method" value={this.state.method} onChange={this.HandleMethodChange}>
-        { allOptions }
-      </select>
+      <Select
+        label="Method"
+        value={this.state.method}
+        searchable
+        clearable
+        onChange={value => this.HandleMethodChange(value)}
+        placeholder="Select a Method"
+        data={
+          [
+            {
+              group: "Constants",
+              items: constantMethods
+            },
+            {
+              group: "Transactions",
+              items: transactionMethods
+            }
+          ]
+
+        }
+      />
     );
   }
 
   ContractMethodForm() {
-    let formInputs, fundsInput, methodType;
+    let formInputs;
 
     if(this.state.methodInterface) {
       formInputs = this.state.methodInterface.inputs.map(input => {
         const type = input.type;
-        const inputType = type === "bool" ? "checkbox" : "text";
 
-        return [
-          <label key={"contract-method-input-label-" + input.name} htmlFor={input.name}>{input.name}</label>,
-          <input
-            key={"contract-method-input-" + input.name}
-            name={input.name}
-            value={this.state.inputs[input.name]}
-            type={inputType}
-            placeholder={type}
-            maxLength={256}
-            onChange={this.HandleInputChange}
-          />
-        ];
+        if(type === "bool") {
+          return (
+            <Checkbox
+              mt="md"
+              key={"contract-method-input-" + input.name}
+              label={input.name}
+              name={input.name}
+              checked={!!this.state.inputs[input.name]}
+              onChange={this.HandleInputChange}
+            />
+          );
+        } else {
+          return (
+            <TextInput
+              mt="md"
+              key={"contract-method-input-" + input.name}
+              label={input.name}
+              name={input.name}
+              value={this.state.inputs[input.name]}
+              placeholder={type}
+              maxLength={256}
+              onChange={this.HandleInputChange}
+            />
+          );
+        }
       });
-
-      methodType = [
-        <label key="contract-method-type-label">Type</label>,
-        <div key="contract-method-type" className="form-text">{this.state.methodInterface.constant ? "Constant" : "Transaction"}</div>
-      ];
-
-      if(this.state.methodInterface.payable) {
-        fundsInput = [
-          <label key="contract-method-funds-label" htmlFor="__funds">Funds</label>,
-          <input key="contract-method-funds" type="number" step={0.0000000001} name="__funds" value={this.state.inputs["__funds"]} onChange={this.HandleInputChange} />
-        ];
-      }
     }
 
     return (
       <div className="form-content">
-        <label>Method</label>
-        <div className="form-text">{this.ContractMethodSelection()}</div>
-        { methodType }
-        { fundsInput }
+        {this.ContractMethodSelection()}
+        {
+          !this.state.methodInterface?.payable ? null :
+            <NumberInput
+              label="Funds"
+              key="contract-method-funds"
+              step={0.0000000001}
+              mt="md"
+              name="__funds"
+              value={this.state.inputs["__funds"]}
+              onChange={this.HandleInputChange}
+            />
+        }
         { formInputs }
       </div>
     );
@@ -231,33 +239,37 @@ class DeployedContractMethodForm extends React.Component {
         [ this.state.methodResults ];
 
       const results = methodResults.map(result => {
-        return <LabelledField key={"result-" + result[0]} label={result[0]} value={result[1]}/>;
+        return (
+          <LabelledField key={"result-" + result[0]} label={result[0]}>
+            {result[1]}
+          </LabelledField>
+        );
       });
 
       return (
-        <div className="label-box">
-          <h3>Result: </h3>
+        <>
+          <Title order={5} mt="md" mb="xs">Result</Title>
           { results }
-        </div>
+        </>
       );
     } else if(this.state.transactionResults) {
       return (
-        <div className="label-box">
+        <>
           <h3>Result: </h3>
           <EventLogs events={[this.state.transactionResults]} />
-        </div>
+        </>
       );
     }
   }
 
   render() {
     return (
-      <div className="contract-method-form">
+      <div className={S("method-form")}>
         <Form
+          disabled={!this.state.method}
+          key={this.state.method}
           legend="Call Contract Method"
-          OnSubmit={this.HandleSubmit}
-          OnComplete={this.HandleComplete}
-          className="small-form"
+          onSubmit={async () => await this.HandleSubmit()}
         >
           { this.ContractMethodForm() }
         </Form>
@@ -266,9 +278,5 @@ class DeployedContractMethodForm extends React.Component {
     );
   }
 }
-
-DeployedContractMethodForm.propTypes = {
-  contract: PropTypes.object.isRequired
-};
 
 export default observer(DeployedContractMethodForm);

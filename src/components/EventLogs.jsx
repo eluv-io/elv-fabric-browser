@@ -1,14 +1,13 @@
+import ContractStyles from "@/assets/stylesheets/modules/contract.module.scss";
+
 import React from "react";
-import {FormatAddress, ParseBytes32} from "@/utils/Helpers";
+import {CreateModuleClassMatcher, FormatAddress, ParseBytes32} from "@/utils/Helpers";
 import Fabric from "@/client/Fabric";
-import ImageIcon from "@/components/ImageIcon";
-import {observer} from "mobx-react";
-
-import ClipboardIcon from "@/assets/icons/clipboard.svg";
-
 import {eventsStore} from "@/stores";
 import {CopyableField, CopyButton} from "@/components/Components";
 import {Tabs} from "@mantine/core";
+
+const S = CreateModuleClassMatcher(ContractStyles);
 
 class EventLogs extends React.PureComponent {
   constructor(props) {
@@ -150,32 +149,32 @@ class EventLogs extends React.PureComponent {
     let idDetails;
     if(id) {
       idDetails = (
-        <div className="labelled-field">
+        <div className={S("event-log__field")}>
           <label>ID</label>
-          <div className="value">{id}</div>
+          <CopyableField copyChildren className={S("event-log__value")}>{id}</CopyableField>
         </div>
       );
     }
 
     return (
-      <div className="log" key={this.Key(log)}>
-        <div className="header">
-          <div className="title bold">{eventName || "Transaction"}</div>
-          <div className="info">{(log.logIndex || 0) + 1}</div>
+      <div className={S("event-log__log")} key={this.Key(log)}>
+        <div className={S("event-log__header")}>
+          <div className={S("event-log__title")}>{eventName || "Transaction"}</div>
+          <div className={S("event-log__info")}>{(log.logIndex || 0) + 1}</div>
         </div>
-        <div className="inputs indented">
-          <div className="labelled-field">
+        <div className={S("event-log__inputs")}>
+          <div className={S("event-log__field")}>
             <label>Transaction Hash</label>
-            <div className="value">{log.transactionHash}</div>
+            <CopyableField copyChildren className={S("event-log__value")}>{log.transactionHash}</CopyableField>
           </div>
           { idDetails }
-          <div className="labelled-field">
+          <div className={S("event-log__field")}>
             <label>{log.address ? "Contract Address" : "To"}</label>
-            <div className="value">{this.To(log)}</div>
+            <CopyableField copyChildren className={S("event-log__value")}>{this.To(log)}</CopyableField>
           </div>
-          <div className="labelled-field">
+          <div className={S("event-log__field")}>
             <label>From</label>
-            <div className="value">{this.From(log)}</div>
+            <CopyableField copyChildren className={S("event-log__value")}>{this.From(log)}</CopyableField>
           </div>
           { this.Value(log.value) }
           { this.InputFields(log) }
@@ -189,12 +188,12 @@ class EventLogs extends React.PureComponent {
 
     const blockNumber = event && event[0] ? event[0].blockNumber : "unknown";
     return (
-      <div className="event" key={"event-" + blockNumber}>
-        <div className="header">
-          <div className="title">{"Block " + blockNumber}</div>
-          <div className="info">{blockNumber}</div>
+      <div className={S("event")} key={"event-" + blockNumber}>
+        <div className={S("event__header")}>
+          <div className={S("event__title")}>{"Block " + blockNumber}</div>
+          <div className={S("event__info")}>{blockNumber}</div>
         </div>
-        <div className="logs">
+        <div className={S("event__logs")}>
           { event.map(log => log.name ? this.ParsedLog(log) : this.ParsedLog(log)) }
         </div>
       </div>
@@ -287,26 +286,29 @@ class EventLogs extends React.PureComponent {
       );
     }
 
-    if(filteredEvents.length === 0) { return <h4>No events found</h4>; }
+    if(filteredEvents.length === 0) { return <div className={S("event-logs__empty")}>No events found in specified range</div>; }
 
     return (
-      <div className="events-page">
-        <Tabs
-          options={[["Formatted", "formatted"], ["Raw", "raw"]]}
-          selected={this.state.view}
-          onChange={view => this.setState({view})}
-        />
+      <div className={S("event-logs")}>
+        <Tabs my="md" value={this.state.view} onChange={view => this.setState({view})}>
+          <Tabs.List>
+            <Tabs.Tab value="formatted">Formatted</Tabs.Tab>
+            <Tabs.Tab value="raw">Raw</Tabs.Tab>
+          </Tabs.List>
+        </Tabs>
 
-        <div className="events-container">
+        <div className={S("event-logs__events")}>
           {
             this.state.view === "formatted" ?
               filteredEvents.map(event => this.RenderEvent(event)) :
-              <div className="events-raw">
-                <CopyButton value={this.Text(filteredEvents)} className="events-copy-button" />
-                <pre className="events-raw-text">
-                  { this.Text(filteredEvents) }
-                </pre>
-              </div>
+              <pre className={S("event-logs__raw")}>
+                { this.Text(filteredEvents) }
+                <CopyButton
+                  value={this.Text(filteredEvents)}
+                  size="sm"
+                  className={S("event-logs__copy")}
+                />
+              </pre>
           }
 
           <div
@@ -322,4 +324,4 @@ class EventLogs extends React.PureComponent {
   }
 }
 
-export default observer(EventLogs);
+export default EventLogs;

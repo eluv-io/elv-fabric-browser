@@ -18,16 +18,19 @@ const Notifications = observer(() => {
   const [message, setMessage] = useState(undefined);
   const [error, setError] = useState(undefined);
 
-  // Automatically clear messages after a few seconds, but not errors
+  // Automatically clear messages after a few seconds, but not errors unless specified
   useEffect(() => {
     clearTimeout(fadeTimeout);
 
-    if(!notificationStore.notification) { return; }
+    if(
+      !notificationStore.notification &&
+      !(notificationStore.error && notificationStore.fadeError)
+    ) { return; }
 
     fadeTimeout = setTimeout(() => {
       notificationStore.ClearMessage();
     }, clearDuration * 1000);
-  }, [notificationStore.notification]);
+  }, [notificationStore.notification, notificationStore.error]);
 
   // Delay clearing message so we can fade out
   useEffect(() => {
