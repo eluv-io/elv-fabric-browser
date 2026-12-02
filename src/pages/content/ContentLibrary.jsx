@@ -1,12 +1,11 @@
 import {useState} from "react";
 import UrlJoin from "url-join";
 import Path from "path";
-import ClippedText from "@/components/ClippedText";
 import {observer} from "mobx-react";
 import JSONField from "@/components/JSONField";
 import ActionsToolbar from "@/components/ActionsToolbar";
 import {libraryStore, routeStore} from "@/stores";
-import {CopyableField, Linkish, PageHeader, LabelledField} from "@/components/Components";
+import {CopyableField, Linkish, PageHeader, LabelledField, Copy} from "@/components/Components";
 import {Tabs} from "@mantine/core";
 import {useParams} from "wouter";
 import AsyncComponent from "@/components/AsyncComponent";
@@ -17,6 +16,7 @@ import {CreateModuleClassMatcher} from "@/utils/Helpers";
 import RefreshIcon from "@/assets/icons/refresh.svg";
 import ContentIcon from "@/assets/icons/content.svg";
 import VideoIcon from "@/assets/icons/video.svg";
+import ContentLibraryGroups from "@/pages/content/ContentLibraryGroups";
 
 const S = CreateModuleClassMatcher();
 
@@ -87,31 +87,35 @@ const LibraryInfo = observer(() => {
 
       <br />
 
-      <LabelledField label="Library ID">
+      <LabelledField label="Library ID" copyValue={libraryStore.libraryId}>
         { libraryStore.libraryId }
       </LabelledField>
 
       <LabelledField label={"Library Object"}>
-        <Linkish className="inline-link" to={libraryObjectPath}>
-          { library.libraryObjectId }
-        </Linkish>
+        <CopyableField value={library.libraryObjectId}>
+          <Linkish className="inline-link" to={libraryObjectPath}>
+            { library.libraryObjectId }
+          </Linkish>
+        </CopyableField>
       </LabelledField>
 
       <LabelledField label={"Contract Address"}>
-        <Linkish className="inline-link" to={UrlJoin(libraryObjectPath, "contract")}>
-          { library.contractAddress }
-        </Linkish>
+        <CopyableField value={library.contractAddress}>
+          <Linkish className="inline-link" to={UrlJoin(libraryObjectPath, "contract")}>
+            { library.contractAddress }
+          </Linkish>
+        </CopyableField>
       </LabelledField>
 
-      <LabelledField label="KMS ID">
+      <LabelledField label="KMS ID" copyValue={library.kmsId}>
         { library.kmsId }
       </LabelledField>
 
-      <LabelledField label="Tenant ID">
+      <LabelledField label="Tenant ID" copyValue={library.tenantId}>
         { library.tenantId }
       </LabelledField>
 
-      <LabelledField label="Owner">
+      <LabelledField label="Owner" copyValue={library.owner}>
         { ownerText }
       </LabelledField>
 
@@ -243,7 +247,9 @@ const PageContent = observer(({Reload}) => {
       {
         tab === "content" ?
           <LibraryContent /> :
-          <LibraryInfo />
+          tab === "library" ?
+            <LibraryInfo /> :
+            <ContentLibraryGroups />
       }
     </div>
   );

@@ -1,13 +1,14 @@
 import React from "react";
 import Path from "path";
 import {PageHeader} from "@/components/Page";
-import {LabelledField} from "@/components/LabelledField";
-import {Action, Form, Modal} from "elv-components-js";
-import FileUploadWidget from "@/components/FileUploadWidget";
+//import {Action, Form, Modal} from "elv-components-js";
+//import FileUploadWidget from "@/components/FileUploadWidget";
 import {observer} from "mobx-react";
 import AsyncComponent from "@/components/AsyncComponent";
 import ActionsToolbar from "@/components/ActionsToolbar";
-import {libraryStore, objectStore} from "@/stores";
+import {libraryStore, objectStore, routeStore} from "@/stores";
+import {Button, LabelledField} from "@/components/Components";
+import Form from "@/components/Form";
 
 const appNames = {
   "asset-manager": "Asset Manager",
@@ -145,9 +146,9 @@ class ContentApps extends React.Component {
                     { this.state.apps[role].appPath }
                   </LabelledField>
                   <LabelledField label="">
-                    <Action onClick={() => this.setState({showUpload: true, role})} className="action-compact action-wide">
+                    <Button onClick={() => this.setState({showUpload: true, role})} className="action-compact action-wide">
                       {`Upload ${role.capitalize()} App`}
-                    </Action>
+                    </Button>
                   </LabelledField>
                 </React.Fragment>
                 : null
@@ -171,8 +172,8 @@ class ContentApps extends React.Component {
             {
               label: "Back",
               type: "link",
-              path: Path.dirname(this.props.match.url),
-              className: "secondary"
+              path: Path.dirname(routeStore.path),
+              variant: "secondary"
             }
           ]}
         />
@@ -181,10 +182,9 @@ class ContentApps extends React.Component {
           <div className="page-content">
             <Form
               legend="App Management"
-              className="app-selection-form"
-              OnSubmit={this.HandleSubmit}
-              redirectPath={Path.dirname(this.props.match.url)}
-              cancelPath={Path.dirname(this.props.match.url)}
+              onSubmit={this.HandleSubmit}
+              redirectPath={Path.dirname(routeStore.path)}
+              cancelPath={Path.dirname(routeStore.path)}
             >
               <div className="label-box">
                 { this.AppRoles().map(role => this.AppEntry(role))}

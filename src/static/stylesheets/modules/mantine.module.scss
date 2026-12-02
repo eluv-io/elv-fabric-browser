@@ -34,3 +34,12 @@
     gap: 5px;
   }
 }
+
+.radio {
+  user-select: none;
+
+  &__radio,
+  &__label {
+    cursor: pointer;
+  }
+}

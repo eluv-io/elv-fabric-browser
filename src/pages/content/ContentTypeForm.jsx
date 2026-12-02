@@ -1,3 +1,4 @@
+/*
 import React from "react";
 import UrlJoin from "url-join";
 import Path from "path";
@@ -156,3 +157,128 @@ class ContentTypeForm extends React.Component {
 }
 
 export default observer(ContentTypeForm);
+
+
+ */
+
+
+import ContentObjectStyles from "@/assets/stylesheets/modules/content-object.module.scss";
+
+import {observer} from "mobx-react";
+import {useEffect, useState} from "react";
+import {libraryStore, objectStore, typeStore} from "@/stores";
+import Form from "@/components/Form";
+import JSONEditField from "@/components/JSONEditField";
+import {FileInput, TextInput} from "@mantine/core";
+import UrlJoin from "url-join";
+import {useLocation} from "wouter";
+import {CreateModuleClassMatcher} from "@/utils/Helpers";
+
+const S = CreateModuleClassMatcher(ContentObjectStyles);
+
+const ContentTypeForm = observer(() => {
+  const [, navigate] = useLocation();
+  const [metadata, setMetadata] = useState(undefined);
+  const [metadataValid, setMetadataValid] = useState(true);
+  const [formData, setFormData] = useState({
+    name: "New Content Type",
+    commitMessage: "",
+    bitcode: undefined
+  });
+
+  useEffect(() => {
+    if(typeof metadata === "undefined") { return; }
+
+    try {
+      JSON.parse(metadata);
+      setMetadataValid(true);
+    } catch(error) {
+      setMetadataValid(false);
+    }
+  }, [metadata]);
+
+  useEffect(() => {
+    if(!typeStore.typeId) {
+      setMetadata("{}");
+      return;
+    }
+
+    (async () => {
+      await typeStore.ContentType({typeId: typeStore.typeId});
+
+      setFormData({
+        ...formData,
+        name: typeStore.type.name,
+      });
+
+      setMetadata(JSON.stringify(typeStore.type.meta, null, 2));
+    })();
+  }, [libraryStore.libraryId, objectStore.objectId]);
+
+  return (
+    <Form
+      legend={typeStore.typeId ? "Update Content Type" : "Create Content Type"}
+      disabled={!metadataValid || !formData.name}
+      showTopControls
+      showBottomControls={false}
+      loading={typeof metadata === "undefined"}
+      cancelPath={
+        typeStore.typeId ?
+          UrlJoin("/content-types", typeStore.typeId) :
+          UrlJoin("/content-types")
+      }
+      onSubmit={async () => {
+        let typeId;
+        if(typeStore.typeId) {
+          typeId = await typeStore.UpdateContentType({
+            typeId: typeStore.typeId,
+            name: formData.name,
+            commitMessage: formData.commitMessage,
+            bitcode: formData.bitcode,
+            metadata,
+          });
+        } else {
+          typeId = await typeStore.CreateContentType({
+            name: formData.name,
+            bitcode: formData.bitcode,
+            metadata
+          });
+        }
+
+        navigate(UrlJoin("/content-types", typeId));
+      }}
+    >
+      <TextInput
+        label="Name"
+        required
+        placeholder="Object Name..."
+        value={formData.name}
+        onChange={event => setFormData({...formData, name: event.target.value})}
+      />
+      <FileInput
+        label="Bitcode"
+        placeholder="Select Bitcode..."
+        accept=".bc"
+        multiple={false}
+        onChange={value => setFormData({...formData, bitcode: value})}
+      />
+      {
+        !typeStore.typeId ? null :
+          <TextInput
+            label="Commit Message"
+            placeholder="Commit Message..."
+            value={formData.commitMessage}
+            onChange={event => setFormData({...formData, commitMessage: event.target.value})}
+          />
+      }
+      <JSONEditField
+        label="Metadata"
+        value={metadata}
+        h={!typeStore.typeId ? 600 : 450}
+        onChange={setMetadata}
+      />
+    </Form>
+  );
+});
+
+export default ContentTypeForm;

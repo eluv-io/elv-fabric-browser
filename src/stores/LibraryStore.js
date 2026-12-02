@@ -375,6 +375,7 @@ class LibraryStore {
 
   async LookupContent(contentId) {
     const { path, error } = await Fabric.LookupContent(contentId);
+    console.log(path, error);
 
     if(error) {
       this.rootStore.notificationStore.SetErrorMessage({

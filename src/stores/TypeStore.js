@@ -50,7 +50,7 @@ class TypeStore {
   });
 
 
-  CreateContentType = flow(function * ({name, description, metadata, bitcode}) {
+  CreateContentType = flow(function * ({name, metadata, bitcode}) {
     try {
       metadata = ParseInputJson(metadata);
     } catch(error) {
@@ -59,7 +59,6 @@ class TypeStore {
 
     const typeId = yield Fabric.CreateContentType({
       name,
-      description,
       metadata,
       bitcode
     });
@@ -81,7 +80,7 @@ class TypeStore {
   });
 
 
-  UpdateContentType = flow(function * ({typeId, name, description, bitcode, metadata, commitMessage}) {
+  UpdateContentType = flow(function * ({typeId, name, bitcode, metadata, commitMessage}) {
     try {
       metadata = ParseInputJson(metadata);
     } catch(error) {
@@ -98,11 +97,9 @@ class TypeStore {
         metadata = {
           ...metadata,
           name,
-          description,
           public: {
             ...(metadata.public || {}),
-            name,
-            description
+            name
           }
         };
 

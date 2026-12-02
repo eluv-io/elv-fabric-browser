@@ -1249,7 +1249,7 @@ const Actions = observer(({Reload}) => {
         {
           label: "Copy",
           type: "button",
-          hidden: !objectStore.object.canEdit,
+          hidden: !objectStore.object.isNormalObject || !objectStore.object.canEdit,
           disabled: !(objectStore.object.isOwner || hasUserCap),
           onClick: () => setShowCopyObjectModal(true),
           title: !(objectStore.object.isOwner || hasUserCap) ? "You don't have the key" : undefined
@@ -1660,7 +1660,9 @@ const ObjectVersion = observer(({versionHash, latestVersion=false, selected}) =>
 
       <div className={S("indented")}>
         <LabelledField label="Hash" copyValue={versionHash}>
-          { versionHash }
+          <div className={S("help-text")}>
+            { versionHash }
+          </div>
         </LabelledField>
 
         {

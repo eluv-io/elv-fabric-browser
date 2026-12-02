@@ -21,6 +21,7 @@ import ContentLibraryForm from "@/pages/content/ContentLibraryForm";
 import ContentObjectForm from "@/pages/content/ContentObjectForm";
 import DeployedContractPage from "@/pages/contracts/deployed/DeployedContract";
 import DeployedContractEventsPage from "@/pages/contracts/deployed/DeployedContractEvents";
+import ContentTypeForm from "@/pages/content/ContentTypeForm";
 
 /*
 import ContentLibraryPage from "@/pages/content/ContentLibrary";
@@ -77,7 +78,7 @@ const WatchedRouteComponent = observer(({Component}) => {
   }, [location, params]);
 
   return (
-    <ErrorBoundary>
+    <ErrorBoundary key={location}>
       <Component />
     </ErrorBoundary>
   );
@@ -116,7 +117,9 @@ const Router = observer(() => {
         <WatchedRoute exact path="/content/:libraryId/:objectId/contract/events" component={DeployedContractEventsPage}/>
 
         <WatchedRoute exact path="/content-types" component={ContentTypesPage} />
+        <WatchedRoute exact path="/content-types/create" component={ContentTypeForm} />
         <WatchedRoute exact path="/content-types/:objectId" component={ContentObjectPage}/>
+        <WatchedRoute exact path="/content-types/:objectId/edit" component={ContentTypeForm} />
         <WatchedRoute exact path="/content-types/:objectId/contract" component={DeployedContractPage}/>
         <WatchedRoute exact path="/content-types/:objectId/contract/events" component={DeployedContractEventsPage}/>
 
