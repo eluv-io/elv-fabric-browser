@@ -2,7 +2,7 @@ import DataTableStyles from "@/assets/stylesheets/modules/datatable.module.scss"
 
 import {DataTable as MantineDataTable} from "mantine-datatable";
 import {observer} from "mobx-react";
-import {useEffect, useState} from "react";
+import {useEffect, useLayoutEffect, useState} from "react";
 import {CreateModuleClassMatcher, onEnterPressed} from "@/utils/Helpers";
 import {TextInput} from "@mantine/core";
 import ImageIcon from "@/components/ImageIcon";
@@ -10,6 +10,7 @@ import {IconButton} from "@/components/Components";
 
 import SearchIcon from "@/assets/icons/search.svg";
 import RefreshIcon from "@/assets/icons/refresh.svg";
+import XIcon from "@/assets/icons/x.svg";
 
 const S = CreateModuleClassMatcher(DataTableStyles);
 
@@ -22,6 +23,13 @@ const DataTable = observer(({
   defaultPerPage=10,
   minHeight,
   paginate=true,
+  noPageSizeSelection=false,
+  filterDelay=1000,
+  rightActions,
+  // Load key change triggers a reload
+  loadKey,
+  // Reload key change resets all params and triggers a reload
+  reloadKey,
   ...props
 }) => {
   let defaultSortStatus;
@@ -49,7 +57,7 @@ const DataTable = observer(({
       page,
       recordsPerPage: perPage,
       onPageChange: setPage,
-      recordsPerPageOptions: [10, 20, 50, 100],
+      recordsPerPageOptions: noPageSizeSelection ? undefined : [10, 20, 50, 100],
       onRecordsPerPageChange: setPerPage
     };
   }
@@ -73,7 +81,7 @@ const DataTable = observer(({
         clearTimeout(loadTimeout);
         setLoading(false);
       });
-  }, [page, perPage, filter, sortStatus, refreshKey]);
+  }, [page, perPage, filter, sortStatus, loadKey]);
 
   useEffect(() => {
     setPage(1);
@@ -82,8 +90,15 @@ const DataTable = observer(({
   useEffect(() => {
     clearTimeout(filterTimeout);
 
-    filterTimeout = setTimeout(() => setFilter(filterInput), 1000);
+    filterTimeout = setTimeout(() => setFilter(filterInput), filterDelay);
   }, [filterInput]);
+
+  useLayoutEffect(() => {
+    setPage(1);
+    setSortStatus(defaultSortStatus);
+    setFilter("");
+    setFilterInput("");
+  }, [reloadKey]);
 
   return (
     <div className={S("table-view")}>
@@ -102,17 +117,31 @@ const DataTable = observer(({
                   setFilter(filterInput);
                 })
               }
+              rightSection={
+                !filterInput ? null :
+                  <IconButton
+                    size="sm"
+                    icon={XIcon}
+                    onClick={() => {
+                      setFilterInput("");
+                      setFilter("");
+                    }}
+                  />
+              }
             />
-            <IconButton
-              icon={RefreshIcon}
-              size="sm"
-              onClick={async () => {
-                Reload && await Reload();
+            <div className={S("filter-container__right")}>
+              {rightActions}
+              <IconButton
+                icon={RefreshIcon}
+                size="sm"
+                onClick={async () => {
+                  Reload && await Reload();
 
-                setRefreshKey(refreshKey + 1);
-                await new Promise(resolve => setTimeout(resolve, 1000));
-              }}
-            />
+                  setRefreshKey(refreshKey + 1);
+                  await new Promise(resolve => setTimeout(resolve, 1000));
+                }}
+              />
+            </div>
           </div>
       }
       <div className={S("table-container")}>

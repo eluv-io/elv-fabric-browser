@@ -4,7 +4,7 @@ import {forwardRef, useState} from "react";
 import {Link} from "wouter";
 import {CreateModuleClassMatcher, JoinClassNames} from "@/utils/Helpers";
 import {observer} from "mobx-react";
-import {Loader} from "@mantine/core";
+import {Loader, RingProgress} from "@mantine/core";
 import ImageIcon from "@/components/ImageIcon";
 
 import CopyIcon from "@/assets/icons/copy.svg";
@@ -52,20 +52,22 @@ export const Button = observer(({
   rightIcon,
   hidden,
   disabled,
+  progress,
   ...props
 }) => {
   const [clickLoading, setClickLoading] = useState(false);
 
   if(hidden) { return null; }
 
-  const isLoading = typeof loading === "boolean" ? loading : clickLoading;
+  const isLoading = typeof progress !== "undefined" ||
+    (typeof loading === "boolean" ? loading : clickLoading);
 
   return (
     <Linkish
       {...props}
       disabled={disabled}
       onClick={
-        !onClick || disabled ? null :
+        !onClick || disabled || isLoading || clickLoading ? null :
           async event => {
             if(clickLoading) { return; }
 
@@ -99,20 +101,40 @@ export const Button = observer(({
             <ImageIcon icon={rightIcon} className={S("button__inline-icon")} />
         }
       </div>
-      <Loader
-        color={
-          ["primary", "secondary"].includes(variant) ? "white" :
-            variant === "outline" ? "var(--color-text-highlight)" :
-              "var(--color-icon)"
-        }
-        size="xs"
-        className={S("button__loader")}
-      />
+      {
+        typeof progress !== "undefined" ?
+          <RingProgress
+            size={22}
+            thickness={2}
+            sections={[{
+              value: progress,
+              color: ["primary", "secondary"].includes(variant) ? "white" :
+                ["outline", "icon"].includes(variant) ? "var(--color-text-highlight)" :
+                  "var(--color-icon)"
+            }]}
+            className={S("button__loader")}
+          /> :
+          <Loader
+            color={
+              ["primary", "secondary"].includes(variant) ? "white" :
+                ["outline", "icon"].includes(variant) ? "var(--color-text-highlight)" :
+                  "var(--color-icon)"
+            }
+            size="xs"
+            className={S("button__loader")}
+          />
+      }
     </Linkish>
   );
 });
 
-export const IconButton = observer(({icon, size="md", onClick, variant="primary", ...props}) => {
+export const IconButton = observer(({
+  icon,
+  size="md",
+  onClick,
+  variant="primary",
+  ...props
+}) => {
   return (
     <Button
       {...props}

@@ -427,15 +427,19 @@ const ContentObjectGroups = observer(({type}) => {
             <Tabs.Tab value="manage">Manage</Tabs.Tab>
           </Tabs.List>
         </Tabs>
-        <Button onClick={() => setShowAddGroupForm(true)}>
-          Manage Group Permissions
-        </Button>
       </div>
       <DataTable
         key={`groups-${tab}-${reloadKey}`}
         totalRecords={data.total}
         records={data.records}
         Load={Load}
+        rightActions={
+          <>
+            <Button onClick={() => setShowAddGroupForm(true)}>
+              Manage Group Permissions
+            </Button>
+          </>
+        }
         columns={[
           {
             accessor: "name",

@@ -423,9 +423,16 @@ MergeMetadata = flow(function * ({
   UploadFiles = flow(function * ({libraryId, objectId, path, fileList, encrypt, callback}) {
     const writeToken = yield this.EditContentObject({libraryId, objectId, action: "Upload files"});
 
-    const fileInfo = yield FileInfo(path, fileList);
+    //const fileInfo = yield FileInfo(path, fileList);
 
-    yield Fabric.UploadFiles({libraryId, objectId, writeToken, fileInfo, encrypt, callback});
+    yield Fabric.UploadFiles({
+      libraryId,
+      objectId,
+      writeToken,
+      fileInfo: fileList,
+      encrypt,
+      callback
+    });
 
     this.objects[objectId].meta.files = yield Fabric.GetContentObjectMetadata({
       libraryId,
@@ -494,7 +501,7 @@ MergeMetadata = flow(function * ({
     });
 
     this.rootStore.notificationStore.SetNotificationMessage({
-      message: "Successfully added directory " + directory
+      message: "Successfully added directory " + directory.replace("./", "/")
     });
   });
 

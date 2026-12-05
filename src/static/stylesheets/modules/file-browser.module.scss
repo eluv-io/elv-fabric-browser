@@ -1,0 +1,128 @@
+.path {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 10px;
+
+  &__back {
+    margin-right: 5px;
+  }
+
+  &__item {
+    color: var(--color-text-highlight);
+  }
+
+  &__separator {
+    font-weight: 600;
+    user-select: none;
+    color: var(--color-border-dark);
+  }
+}
+
+.file-preview-image {
+  &__image {
+    max-width: 600px;
+    max-height: 600px;
+    width: 100%;
+    object-fit: contain;
+    animation: var(--animation-fade-in) 0.1s ease;
+  }
+
+  &__tooltip {
+    --tooltip-radius: 5px;
+    --tooltip-bg: rgba(0, 0, 0, 0.3);
+  }
+}
+
+.file-upload-form {
+  --max-form-width: 2000px;
+}
+
+.file-upload {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+
+  &--empty {
+    grid-template-columns: 1fr;
+
+    .file-upload__section {
+      min-height: 250px;
+    }
+
+    .file-upload__dropzone {
+      height: 250px;
+    }
+  }
+
+  &--uploading {
+    grid-template-columns: 1fr;
+
+    .file-upload__section {
+      min-height: 0;
+      height: max-content;
+    }
+  }
+
+  &__section {
+    min-height: 550px;
+  }
+
+  &__dropzone {
+    border: 1px solid var(--color-border-dark);
+    box-shadow: 0 0 5px var(--color-border-dark);
+    width: 100%;
+    height: 550px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.25s ease;
+
+    &:hover {
+      background-color: var(--background-hover);
+    }
+  }
+
+  &__dropzone-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+  }
+
+  &__icon-container {
+    height: 120px;
+    width: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-tertiary);
+  }
+
+  &__message {
+    user-select: none;
+    text-align: center;
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--color-text-tertiary);
+
+    &--action {
+      margin-top: 5px;
+      color: var(--color-text-highlight);
+      cursor: pointer;
+    }
+  }
+
+  &__upload-stats {
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+}

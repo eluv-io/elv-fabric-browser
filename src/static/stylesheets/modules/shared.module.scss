@@ -78,6 +78,13 @@
   max-width: var(--max-component-width);
 }
 
+.right {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: flex-end;
+}
+
 .table-item {
   display: flex;
   align-items: center;
@@ -111,6 +118,7 @@
     color: var(--color-icon);
     width: 24px;
     height: 24px;
+    min-width: 24px;
     position: relative;
     display: flex;
     align-items: center;

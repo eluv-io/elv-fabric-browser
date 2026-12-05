@@ -1,6 +1,6 @@
 import MantineStyles from "@/assets/stylesheets/modules/mantine.module.scss";
 
-import {Checkbox, createTheme, Modal, Radio, Tabs, Tooltip} from "@mantine/core";
+import {Checkbox, createTheme, Modal, Radio, RingProgress, Tabs, Tooltip} from "@mantine/core";
 
 const theme = createTheme({
   fontFamily: "Inter, \"Helvetica Neue\", helvetica, sans-serif",
@@ -24,6 +24,11 @@ const theme = createTheme({
       classNames: {
         inner: MantineStyles.modal__inner,
         title: MantineStyles.modal__title
+      }
+    }),
+    RingProgress: RingProgress.extend({
+      classNames: {
+        root: MantineStyles["ring-progress"]
       }
     }),
     Tooltip: Tooltip.extend({

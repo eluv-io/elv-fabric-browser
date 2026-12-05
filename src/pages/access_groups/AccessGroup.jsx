@@ -688,9 +688,11 @@ const PageContent = observer(({Reload}) => {
         {group.tenantId || ""}
       </LabelledField>
       <LabelledField key="contract-address" label="Contract Address">
-        <Linkish className="inline-link" to={UrlJoin(location, "contract")}>
-          {group.address}
-        </Linkish>
+        <CopyableField value={group.contractAddress}>
+          <Linkish className="inline-link" to={UrlJoin(location, "contract")}>
+            {group.address}
+          </Linkish>
+        </CopyableField>
       </LabelledField>
 
       {

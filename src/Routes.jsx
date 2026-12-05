@@ -2,7 +2,7 @@ import {useEffect, useLayoutEffect, useState} from "react";
 import Fabric from "@/client/Fabric";
 import {observer} from "mobx-react";
 import {rootStore, routeStore} from "@/stores/index";
-import {Switch, Route, Redirect, useLocation, useParams} from "wouter";
+import {Switch, Route, Redirect, useLocation, useParams, Router} from "wouter";
 import Path from "path";
 import ErrorBoundary from "@/components/ErrorBoundary";
 
@@ -92,7 +92,7 @@ const WatchedRoute = observer(({component, ...props}) => {
   );
 });
 
-const Router = observer(() => {
+const Routes = observer(() => {
   const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
@@ -105,6 +105,7 @@ const Router = observer(() => {
   }
 
   return (
+    <Router>
       <Switch>
         <WatchedRoute exact path="/content/:libraryId/edit" component={ContentLibraryForm}/>
         <WatchedRoute exact path="/content" component={ContentLibrariesPage}/>
@@ -132,6 +133,7 @@ const Router = observer(() => {
 
         <Route><DefaultRoute /></Route>
       </Switch>
+    </Router>
   );
 
 
@@ -242,4 +244,4 @@ const Router = observer(() => {
   );
 });
 
-export default Router;
+export default Routes;

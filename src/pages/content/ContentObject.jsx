@@ -1188,11 +1188,12 @@ import Diff from "@/components/Diff";
 import {FormModal} from "@/components/Form";
 import ContentObjectGroups from "@/pages/content/ContentObjectGroups";
 import AppFrame from "@/components/AppFrame";
+import {Confirm} from "@/components/Confirm";
+import FileBrowser from "@/components/FileBrowser";
 
 import InfoIcon from "@/assets/icons/help-circle.svg";
 import RefreshIcon from "@/assets/icons/refresh.svg";
 import DeleteIcon from "@/assets/icons/trash.svg";
-import {Confirm} from "@/components/Confirm";
 
 const S = CreateModuleClassMatcher(ContentObjectStyles);
 
@@ -1212,7 +1213,22 @@ const Actions = observer(({Reload}) => {
           onClick: Reload
         }
       ]}
-      SaveDraft={() => this.SaveContentObjectDraft()}
+      SaveDraft={async () => {
+        await Confirm({
+          title: "Save Content Draft",
+          message: "Are you sure you want to save changes to this content object?",
+          onConfirm: async () => {
+            await objectStore.FinalizeContentObject({
+              libraryId: objectStore.libraryId,
+              objectId: objectStore.objectId
+            });
+
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            Reload();
+          }
+        });
+      }}
       actions={[
         {
           label: "Back",
@@ -1983,9 +1999,8 @@ const PageContent = observer(({Reload}) => {
           tab === "content" ?
             <ObjectInfo tokenInfo={tokenInfo} Reload={Reload} /> :
             tab === "groups" ?
-              <ContentObjectGroups
-                type="contentObject"
-              /> : null
+              <ContentObjectGroups type="contentObject"/> :
+              <FileBrowser />
       }
     </div>
   );

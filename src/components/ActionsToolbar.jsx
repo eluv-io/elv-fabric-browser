@@ -18,7 +18,7 @@ const ActionsToolbar = observer(({actions, iconActions, SaveDraft, showContentLo
   let saveDraftButton;
   if(objectStore.writeTokens[objectStore.objectId]) {
     saveDraftButton = (
-      <Button className="important" onClick={() => SaveDraft()}>
+      <Button className={S("important-button")} onClick={() => SaveDraft()}>
         Save Draft
       </Button>
     );

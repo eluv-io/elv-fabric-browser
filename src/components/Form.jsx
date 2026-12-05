@@ -20,12 +20,15 @@ const Form = observer(({
   disabled=false,
   showTopControls=false,
   showBottomControls=true,
-  loading,
+  loading=false,
+  submitting=false,
   Close
 }) => {
-  const [submitting, setSubmitting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [, navigate] = useLocation();
+
+  submitting = submitting || isSubmitting;
 
   const actions = (
     <div className={S("form__actions")}>
@@ -42,13 +45,13 @@ const Form = observer(({
         loading={submitting}
         onClick={async () => {
           try {
-            setSubmitting(true);
+            setIsSubmitting(true);
             setError("");
             const response = await onSubmit();
 
             if(typeof response === "boolean" && !response) {
               // Explicitly cancelled, probably confirm
-              setSubmitting(false);
+              setIsSubmitting(false);
               return;
             }
 
@@ -57,11 +60,11 @@ const Form = observer(({
             } else if(successPath) {
               navigate(successPath);
             } else {
-              setSubmitting(false);
+              setIsSubmitting(false);
             }
           } catch(error) {
             console.error(error);
-            setSubmitting(false);
+            setIsSubmitting(false);
             setError(error?.formMessage || "Something went wrong");
           }
         }}
@@ -72,9 +75,8 @@ const Form = observer(({
   );
 
   return (
-    <form
-      autoComplete="off"
-      onSubmit={event => event.preventDefault()}
+    <div
+      role="form"
       className={JoinClassNames(S("form"), className)}
     >
       <fieldset>
@@ -103,7 +105,7 @@ const Form = observer(({
             actions
         }
       </fieldset>
-    </form>
+    </div>
   );
 });
 
