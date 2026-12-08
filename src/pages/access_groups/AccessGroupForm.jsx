@@ -1,3 +1,4 @@
+/*
 import React from "react";
 import UrlJoin from "url-join";
 import Path from "path";
@@ -239,3 +240,157 @@ class AccessGroupForm extends React.Component {
 }
 
 export default observer(AccessGroupForm);
+
+
+ */
+
+import {observer} from "mobx-react";
+import {useEffect, useState} from "react";
+import {groupStore, libraryStore} from "@/stores";
+import Form from "@/components/Form";
+import JSONEditField from "@/components/JSONEditField";
+import {Checkbox, TextInput} from "@mantine/core";
+import UrlJoin from "url-join";
+import {useLocation} from "wouter";
+import Fabric from "@/client/Fabric";
+import {TextInputList} from "@/components/Components";
+
+const AccessGroupForm = observer(() => {
+  const [, navigate] = useLocation();
+  const [metadata, setMetadata] = useState(undefined);
+  const [metadataValid, setMetadataValid] = useState(true);
+
+  const [formData, setFormData] = useState({
+    name: "New Access Group",
+    isOauthGroup: false,
+    trustAuthorityId: "",
+    oauthIssuer: "",
+    oauthAud: "",
+    oauthGroups: []
+  });
+
+  useEffect(() => {
+    (async () => {
+      const kmsId = await Fabric.DefaultKMSId();
+
+      if(!groupStore.groupAddress) {
+        await groupStore.AccessGroup({
+          contractAddress: groupStore.contractAddress
+        });
+
+        const group = groupStore.accessGroup;
+        const oauthGroups = (group.oauthInfo && group.oauthInfo.claims && toJS(group.oauthInfo.claims.groups)) || [];
+
+        setFormData({
+          ...formData,
+          name: group.name,
+          isOauthGroup: group.oauthInfo && group.oauthInfo.oauthEnabled,
+          oauthIssuer: group.oauthInfo && group.oauthInfo.issuer || "",
+          oauthAud: group.oauthInfo && group.oauthInfo.claims && group.oauthInfo.claims.aud || "",
+          oauthGroups: Array.isArray(oauthGroups) ? oauthGroups : [oauthGroups],
+          trustAuthorityId: group.oauthInfo && group.oauthInfo.trustAuthorityId || kmsId
+        });
+
+        setMetadata(JSON.stringify(group.metadata, null, 2));
+      } else {
+        setFormData({
+          ...formData,
+          trustAuthorityId: kmsId
+        });
+
+        setMetadata("{}");
+      }
+    })();
+  }, [groupStore.groupAddress]);
+
+  useEffect(() => {
+    if(typeof metadata === "undefined") { return; }
+
+    try {
+      JSON.parse(metadata);
+      setMetadataValid(true);
+    } catch(error) {
+      setMetadataValid(false);
+    }
+  }, [metadata]);
+
+  return (
+    <Form
+      legend={groupStore.groupAddress ? "Update Access Group" : "Create Access Group"}
+      disabled={!metadataValid || !formData.name}
+      showTopControls
+      showBottomControls={false}
+      loading={typeof metadata === "undefined"}
+      cancelPath={
+        groupStore.groupAddress ?
+          UrlJoin("/access-groups", groupStore.groupAddress) :
+          "/access-groups"
+      }
+      onSubmit={async () => {
+        const groupAddress = await groupStore.SaveAccessGroup({
+          address: groupStore.contractAddress,
+          name: formData.name,
+          metadata,
+          oauthEnabled: formData.isOauthGroup,
+          oauthIssuer: formData.oauthIssuer,
+          oauthAud: formData.oauthAud,
+          oauthGroups: formData.oauthGroups,
+          trustAuthorityId: formData.trustAuthorityId
+        });
+
+        navigate(UrlJoin("/access-groups", groupAddress));
+      }}
+    >
+      <TextInput
+        label="Name"
+        required
+        placeholder="Access Group Name..."
+        value={formData.name}
+        onChange={event => setFormData({...formData, name: event.target.value})}
+      />
+      <Checkbox
+        label="Link with OAuth"
+        value={formData.isOauthGroup}
+        onChange={() => setFormData({...formData, isOauthGroup: !formData.isOauthGroup})}
+      />
+      {
+        !formData.isOauthGroup ? null :
+          <>
+            <TextInput
+              label="Trust Authority Id"
+              placeholder="Trust Authority Id..."
+              value={formData.trustAuthorityId}
+              onChange={event => setFormData({...formData, trustAuthorityId: event.target.value})}
+            />
+            <TextInput
+              label="OAuth Issuer"
+              placeholder="OAuth Issuer..."
+              value={formData.oauthIssuer}
+              onChange={event => setFormData({...formData, oauthIssuer: event.target.value})}
+            />
+            <TextInput
+              label="OAuth AUD"
+              placeholder="OAuth AUD..."
+              value={formData.oauthAud}
+              onChange={event => setFormData({...formData, oauthAud: event.target.value})}
+            />
+            <TextInputList
+              label="OAuth Groups"
+              itemLabel="OAuth Group"
+              placeholder="OAuth Group..."
+              value={formData.oauthGroups}
+              onChange={groups => setFormData({...formData, oauthGroups: groups})}
+            />
+          </>
+      }
+      <JSONEditField
+        label="Metadata"
+        value={metadata}
+        h={libraryStore.libraryId ? 600 : 450}
+        onChange={setMetadata}
+      />
+    </Form>
+  );
+});
+
+export default AccessGroupForm;

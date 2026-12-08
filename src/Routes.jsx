@@ -22,6 +22,7 @@ import ContentObjectForm from "@/pages/content/ContentObjectForm";
 import DeployedContractPage from "@/pages/contracts/deployed/DeployedContract";
 import DeployedContractEventsPage from "@/pages/contracts/deployed/DeployedContractEvents";
 import ContentTypeForm from "@/pages/content/ContentTypeForm";
+import AccessGroupForm from "@/pages/access_groups/AccessGroupForm";
 
 /*
 import ContentLibraryPage from "@/pages/content/ContentLibrary";
@@ -125,7 +126,9 @@ const Routes = observer(() => {
         <WatchedRoute exact path="/content-types/:objectId/contract/events" component={DeployedContractEventsPage}/>
 
         <WatchedRoute exact path="/access-groups" component={AccessGroupsPage}/>
+        <WatchedRoute exact path="/access-groups/create" component={AccessGroupForm}/>
         <WatchedRoute exact path="/access-groups/:contractAddress" component={AccessGroupPage}/>
+        <WatchedRoute exact path="/access-groups/:contractAddress/edit" component={AccessGroupForm}/>
         <WatchedRoute exact path="/access-groups/:contractAddress/contract" component={DeployedContractPage}/>
         <WatchedRoute exact path="/access-groups/:contractAddress/contract/events" component={DeployedContractEventsPage}/>
 

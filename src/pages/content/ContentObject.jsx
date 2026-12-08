@@ -1645,7 +1645,7 @@ const ObjectParts = observer(({version}) => {
   );
 });
 
-const ObjectVersion = observer(({versionHash, latestVersion=false, selected}) => {
+const ObjectVersion = observer(({versionHash, latestVersion=false, selected, Reload}) => {
   const [ref, setRef] = useState(undefined);
 
   let version = objectStore.object;
@@ -1738,19 +1738,40 @@ const ObjectVersion = observer(({versionHash, latestVersion=false, selected}) =>
           />
         </ToggleSection>
 
-        <br/>
+        {
+          !(objectStore.object.isOwner || objectStore.objectcanEdit) ? null :
+            <>
+              <br />
+              <Button
+                variant="primary"
+                className={S("delete-version-button")}
+                onClick={async () => await Confirm({
+                  title: "Delete Content Version",
+                  message: "Are you sure you want to delete this version?",
+                  onConfirm: async () => {
+                    await objectStore.DeleteContentObjectVersion({
+                      libraryId: objectStore.libraryId,
+                      objectId: objectStore.objectId,
+                      versionHash
+                    });
 
-        <LabelledField hidden={!objectStore.object.isOwner}>
-          {
-            //this.DeleteVersionButton(versionHash)
-          }
-        </LabelledField>
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+
+                    Reload();
+                  }
+                })}
+              >
+                Delete Content Version
+              </Button>
+            </>
+        }
+        <br/><br/>
       </div>
     </div>
   );
 });
 
-const PreviousVersions = observer(({urlVersionHash}) => {
+const PreviousVersions = observer(({urlVersionHash, Reload}) => {
   if(objectStore.object.versions.length < 2) { return null; }
 
   return (
@@ -1775,6 +1796,7 @@ const PreviousVersions = observer(({urlVersionHash}) => {
               <ObjectVersion
                 versionHash={versionHash}
                 selected={urlVersionHash && urlVersionHash === versionHash}
+                Reload={Reload}
               />
             }
           />
@@ -1890,7 +1912,7 @@ const ObjectInfo = observer(({tokenInfo, Reload}) => {
 
       <div style={{marginTop: 20}} className={S("separator")}/>
 
-      <ObjectVersion versionHash={object.hash} latestVersion/>
+      <ObjectVersion versionHash={object.hash} latestVersion Reload={Reload}/>
 
       <br/>
 
@@ -1910,7 +1932,7 @@ const ObjectInfo = observer(({tokenInfo, Reload}) => {
                     objectId: objectStore.objectId
                   })
                 }
-                render={() => <PreviousVersions urlVersionHash={urlVersionHash}/>}
+                render={() => <PreviousVersions urlVersionHash={urlVersionHash} Reload={Reload}/>}
               />
             </ToggleSection>
           </>

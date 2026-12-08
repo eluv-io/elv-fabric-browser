@@ -49,7 +49,6 @@ class GroupStore {
 
   SaveAccessGroup = flow(function * ({
     name,
-    description,
     metadata,
     address,
     oauthEnabled,
@@ -81,10 +80,8 @@ class GroupStore {
               ...fullMetadata,
               ...metadata,
               name,
-              description,
               public: {
-                name,
-                description
+                name
               }
             }
           });
@@ -111,7 +108,6 @@ class GroupStore {
       // New access group - deploy contract
       address = yield Fabric.CreateAccessGroup({
         name,
-        description,
         metadata
       });
 

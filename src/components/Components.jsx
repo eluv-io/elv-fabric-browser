@@ -4,10 +4,12 @@ import {forwardRef, useState} from "react";
 import {Link} from "wouter";
 import {CreateModuleClassMatcher, JoinClassNames} from "@/utils/Helpers";
 import {observer} from "mobx-react";
-import {Loader, RingProgress} from "@mantine/core";
+import {InputWrapper, Loader, RingProgress, TextInput} from "@mantine/core";
 import ImageIcon from "@/components/ImageIcon";
 
 import CopyIcon from "@/assets/icons/copy.svg";
+import PlusIcon from "@/assets/icons/plus-square.svg";
+import MinusIcon from "@/assets/icons/minus-square.svg";
 
 const S = CreateModuleClassMatcher(ComponentStyles);
 
@@ -248,6 +250,8 @@ export const LabelledField = ({
   hidden=false,
   className=""
 }) => {
+  if(hidden) { return null; }
+
   if(typeof label === "string" && label.length > 0) {
     label = label + ":";
   }
@@ -335,5 +339,46 @@ export const BlockLoader = observer(({loading, loaderSize="md", className="", ch
           </div>
       }
     </div>
+  );
+});
+
+export const TextInputList = observer(({itemLabel, value=[], onChange, placeholder, ...props}) => {
+  return (
+    <InputWrapper {...props}>
+      <div className={S("text-input-list")}>
+        <div className={S("text-input-list__inputs")}>
+          {
+            value.map((item, index) =>
+              <div key={`input-${index}`} className={S("text-input-list__input")}>
+                <TextInput
+                  label=""
+                  w="100%"
+                  aria-label={`${itemLabel || ""} ${index + 1}`}
+                  placeholder={placeholder}
+                  value={value[index] || ""}
+                  onChange={event => {
+                    let newValue = [...value];
+                    newValue[index] = event.target.value;
+                    onChange(newValue);
+                  }}
+                />
+                <IconButton
+                  size="sm"
+                  icon={MinusIcon}
+                  title={`Remove ${itemLabel} ${index + 1}`}
+                  onClick={() => onChange(value.filter((v, i) => i !== index))}
+                />
+              </div>
+            )
+          }
+        </div>
+        <IconButton
+          icon={PlusIcon}
+          size="sm"
+          title={`Add ${itemLabel}`}
+          onClick={() => onChange([...value, ""])}
+        />
+      </div>
+    </InputWrapper>
   );
 });

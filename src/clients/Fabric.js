@@ -86,8 +86,8 @@ const Fabric = {
 
   /* Access Groups */
 
-  CreateAccessGroup: async ({name, description, metadata={}}) => {
-    return await client.CreateAccessGroup({name, description, metadata});
+  CreateAccessGroup: async ({name, metadata={}}) => {
+    return await client.CreateAccessGroup({name, metadata});
   },
 
   DeleteAccessGroup: async ({address}) => {
