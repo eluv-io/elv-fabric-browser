@@ -1190,6 +1190,7 @@ import ContentObjectGroups from "@/pages/content/ContentObjectGroups";
 import AppFrame from "@/components/AppFrame";
 import {Confirm} from "@/components/Confirm";
 import FileBrowser from "@/components/FileBrowser";
+import ContentBrowser from "@/components/ContentBrowser";
 
 import InfoIcon from "@/assets/icons/help-circle.svg";
 import RefreshIcon from "@/assets/icons/refresh.svg";
@@ -1205,95 +1206,121 @@ const Actions = observer(({Reload}) => {
   const hasUserCap = !!(objectStore.object?.meta && objectStore.object?.meta?.[userCapKey]);
 
   return (
-    <ActionsToolbar
-      iconActions={[
-        {
-          icon: RefreshIcon,
-          label: "Refresh",
-          onClick: Reload
-        }
-      ]}
-      SaveDraft={async () => {
-        await Confirm({
-          title: "Save Content Draft",
-          message: "Are you sure you want to save changes to this content object?",
-          onConfirm: async () => {
-            await objectStore.FinalizeContentObject({
-              libraryId: objectStore.libraryId,
-              objectId: objectStore.objectId
-            });
-
-            await new Promise(resolve => setTimeout(resolve, 2000));
-
-            Reload();
+    <>
+      <ActionsToolbar
+        iconActions={[
+          {
+            icon: RefreshIcon,
+            label: "Refresh",
+            onClick: Reload
           }
-        });
-      }}
-      actions={[
-        {
-          label: "Back",
-          type: "link",
-          path: objectStore.object.isContentType ?
-            "/content-types" :
-            UrlJoin("/content", objectStore.libraryId),
-          variant: "secondary"
-        },
-        {
-          label: "Manage",
-          type: "link",
-          hidden: !objectStore.object.canEdit,
-          path: UrlJoin(location, "edit"),
-        },
-        {
-          label: "Custom Contract",
-          type: "link",
-          hidden: !objectStore.object.canEdit || objectStore.object.customContractAddress || !(objectStore.object.isNormalObject || objectStore.object.isContentType),
-          path: UrlJoin(location, "deploy"),
-        },
-        {
-          label: "Upload Parts",
-          type: "link",
-          hidden: !objectStore.object.canEdit,
-          path: UrlJoin(location, "upload")
-        },
-        {
-          label: "Apps",
-          type: "link",
-          hidden: !objectStore.object.canEdit,
-          path: UrlJoin(location, "apps")
-        },
-        {
-          label: "Copy",
-          type: "button",
-          hidden: !objectStore.object.isNormalObject || !objectStore.object.canEdit,
-          disabled: !(objectStore.object.isOwner || hasUserCap),
-          onClick: () => setShowCopyObjectModal(true),
-          title: !(objectStore.object.isOwner || hasUserCap) ? "You don't have the key" : undefined
-        },
-        {
-          label: "Delete",
-          type: "button",
-          dividerAbove: true,
-          hidden: (
-            objectStore.object.isContentLibraryObject ||
-            (objectStore.object.isV3 && !libraryStore.library || !!libraryStore.library && !libraryStore.library.isManager) ||
-            (!objectStore.object.isV3 && !objectStore.object.isOwner)
-          ),
-          onClick: async () => await Confirm({
-            title: "Delete Content Object",
-            message: "Are you sure you want to delete this content?",
+        ]}
+        SaveDraft={async () => {
+          await Confirm({
+            title: "Save Content Draft",
+            message: "Are you sure you want to save changes to this content object?",
             onConfirm: async () => {
-              await objectStore.DeleteContentObject({
-                libraryId: libraryStore.libraryId,
-                objectId: objectStore.objectId,
+              await objectStore.FinalizeContentObject({
+                libraryId: objectStore.libraryId,
+                objectId: objectStore.objectId
               });
 
-              navigate(UrlJoin("/content", libraryStore.libraryId));
+              await new Promise(resolve => setTimeout(resolve, 2000));
+
+              Reload();
             }
-          })
-        }
-      ]}
-    />
+          });
+        }}
+        actions={[
+          {
+            label: "Back",
+            type: "link",
+            path: objectStore.object.isContentType ?
+              "/content-types" :
+              UrlJoin("/content", objectStore.libraryId),
+            variant: "secondary"
+          },
+          {
+            label: "Manage",
+            type: "link",
+            hidden: !objectStore.object.canEdit,
+            path: UrlJoin(location, "edit"),
+          },
+          {
+            label: "Custom Contract",
+            type: "link",
+            hidden: !objectStore.object.canEdit || objectStore.object.customContractAddress || !(objectStore.object.isNormalObject || objectStore.object.isContentType),
+            path: UrlJoin(location, "deploy"),
+          },
+          {
+            label: "Upload Parts",
+            type: "link",
+            hidden: !objectStore.object.canEdit,
+            path: UrlJoin(location, "upload")
+          },
+          {
+            label: "Apps",
+            type: "link",
+            hidden: !objectStore.object.canEdit,
+            path: UrlJoin(location, "apps")
+          },
+          {
+            label: "Copy",
+            type: "button",
+            hidden: !objectStore.object.isNormalObject || !objectStore.object.canEdit,
+            disabled: !(objectStore.object.isOwner || hasUserCap),
+            onClick: () => setShowCopyObjectModal(true),
+            title: !(objectStore.object.isOwner || hasUserCap) ? "You don't have the key" : undefined
+          },
+          {
+            label: "Delete",
+            type: "button",
+            dividerAbove: true,
+            hidden: (
+              objectStore.object.isContentLibraryObject ||
+              (objectStore.object.isV3 && !libraryStore.library || !!libraryStore.library && !libraryStore.library.isManager) ||
+              (!objectStore.object.isV3 && !objectStore.object.isOwner)
+            ),
+            onClick: async () => await Confirm({
+              title: "Delete Content Object",
+              message: "Are you sure you want to delete this content?",
+              onConfirm: async () => {
+                await objectStore.DeleteContentObject({
+                  libraryId: libraryStore.libraryId,
+                  objectId: objectStore.objectId,
+                });
+
+                navigate(UrlJoin("/content", libraryStore.libraryId));
+              }
+            })
+          }
+        ]}
+      />
+      {
+        !showCopyObjectModal ? null :
+          <ContentBrowser
+            header="Select Target Library"
+            libraryOnly
+            Close={() => setShowCopyObjectModal(false)}
+            onSelect={async ({libraryId, name}) => {
+              await Confirm({
+                title: "Copy Object",
+                message: `Are you sure you want to copy this object into '${name}'?`,
+                onConfirm: async () => {
+                  setShowCopyObjectModal(false);
+
+                  const {id} = await objectStore.CopyContentObject({
+                    libraryId: libraryId,
+                    objectId: objectStore.objectId
+                  });
+
+                  navigate(UrlJoin("/content", libraryId, id));
+                }
+              });
+            }}
+          />
+      }
+    </>
   );
 });
 

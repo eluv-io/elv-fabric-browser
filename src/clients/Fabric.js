@@ -190,9 +190,11 @@ const Fabric = {
   /* Libraries */
 
   FilterContentLibraries(libraries, field, value, negate=false) {
-    return libraries.filter(({meta}) => {
+    return libraries.filter(({libraryId, meta}) => {
       try {
-        const result = (meta.public[field] || "").toLowerCase().includes(value);
+        const result =
+          (meta.public[field] || "").toLowerCase().includes(value) ||
+          libraryId === value;
         return negate ? !result : result;
       } catch(e) {
         return false;
@@ -219,6 +221,8 @@ const Fabric = {
 
           return {
             libraryId,
+            contractAddress,
+            name: publicMeta?.name || libraryId,
             meta: {
               public: publicMeta
             }
@@ -236,24 +240,19 @@ const Fabric = {
 
     filteredLibraries = filteredLibraries.filter(library => library !== undefined);
 
-    // Filter libraries by class
-    switch(params.selectFilter) {
-      case "content":
-        filteredLibraries = filteredLibraries.filter(({meta}) =>
-          !(["elv-user-library", "elv-media-platform"].includes((meta.class || "").toLowerCase()))
-        );
-        break;
-      case "users":
-        filteredLibraries = Fabric.FilterContentLibraries(filteredLibraries, "class", "elv-user-library");
-        break;
-      case "elv-media-platform":
-        filteredLibraries = Fabric.FilterContentLibraries(filteredLibraries, "class", "elv-media-platform");
-        break;
-    }
-
     // Filter libraries by specified filter
     if(params.filter) {
-      filteredLibraries = Fabric.FilterContentLibraries(filteredLibraries, "name", params.filter.toLowerCase());
+      filteredLibraries = filteredLibraries.filter(library => {
+        try {
+          return (
+            library.name.toLowerCase().includes(params.filter.toLowerCase()) ||
+            library.libraryId.toLowerCase().includes(params.filter.toLowerCase()) ||
+            library.contractAddress.toLowerCase().includes(params.filter.toLowerCase())
+          );
+        } catch(e) {
+          return false;
+        }
+      });
     }
 
     // Sort libraries
@@ -866,15 +865,14 @@ const Fabric = {
     }
     const cacheId = paging.cache_id;
 
-    let objects = {};
-
-    await client.utils.LimitedMap(
+    const objects = (await client.utils.LimitedMap(
       Fabric.concurrencyLimit,
       contents,
       async object => {
-
         try {
-          objects[object.id] = {
+          return {
+            id: object.id,
+            objectId: object.id,
             // Pull latest version info up to top level
             type: object.type,
             isContentLibraryObject: client.utils.EqualHash(libraryId, object.id),
@@ -888,7 +886,7 @@ const Fabric = {
           /* eslint-enable no-console */
         }
       }
-    );
+    )).filter(object => object);
 
     return {
       objects,
@@ -1308,16 +1306,37 @@ const Fabric = {
 
   CopyContentObject: async({
     libraryId,
+    objectId,
     originalVersionHash,
     options={}
   }) => {
-    const response = await client.CopyContentObject({
+    originalVersionHash = originalVersionHash || await client.LatestVersionHash({objectId});
+
+    const copyResponse = await client.CopyContentObject({
       libraryId,
       originalVersionHash,
       options
     });
 
-    return response;
+    return await client.EditAndFinalizeContentObject({
+      libraryId,
+      objectId: copyResponse.id,
+      callback: async ({writeToken}) => {
+        const name = await client.ContentObjectMetadata({
+          libraryId,
+          objectId: copyResponse.id,
+          metadataSubtree: "public/name"
+        });
+
+        await client.ReplaceMetadata({
+          libraryId,
+          objectId: copyResponse.id,
+          writeToken,
+          metadataSubtree: "public/name",
+          metadata: `${name} (Copy)`
+        });
+      }
+    });
   },
 
   FinalizeContentObject: async ({

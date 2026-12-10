@@ -274,8 +274,8 @@ class ObjectStore {
     }
   });
 
-   CopyContentObject = flow(function * ({libraryId, originalVersionHash, options={}}) {
-    const response = yield Fabric.CopyContentObject({libraryId, originalVersionHash, options});
+  CopyContentObject = flow(function * ({libraryId, objectId, originalVersionHash, options={}}) {
+    const response = yield Fabric.CopyContentObject({libraryId, objectId, originalVersionHash, options});
 
     yield this.AddContentAdminsGroupPermissions({objectId: response.id});
 

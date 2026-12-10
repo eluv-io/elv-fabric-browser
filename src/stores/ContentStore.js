@@ -17,7 +17,7 @@ class ContentStore {
     this.rootStore = rootStore;
   }
 
-  LoadLibraries = flow(function * () {
+  LoadLibraries = flow(function * (args) {
     if(!this.libraries) {
       this.libraries = {};
 

@@ -339,23 +339,18 @@ class LibraryStore {
   LoadObjectStatuses = flow(function * ({libraryId}) {
     const objects = this.libraries[libraryId].objects;
 
-    yield Fabric.utils.LimitedMap(
+    this.libraries[libraryId].objects = yield Fabric.utils.LimitedMap(
       Fabric.concurrencyLimit,
-      Object.keys(objects),
-      async objectId => {
-        const status = await Fabric.GetContentObjectStatus({libraryId, objectId});
-        this.SetObjectConfirmedAt({libraryId, objects, objectId, confirmedAt: status?.status_details?.confirmed?.at});
+      objects,
+      async object => {
+        const status = await Fabric.GetContentObjectStatus({libraryId, objectId: object.id});
+        return {
+          ...object,
+          confirmedAt: status?.status_details?.confirmed?.at
+        };
       }
     );
   });
-
-
-  SetObjectConfirmedAt({libraryId, objects, objectId, confirmedAt}) {
-    if(this.libraries[libraryId]?.objects !== objects || !objects[objectId]) { return; }
-
-    objects[objectId].confirmedAt = confirmedAt;
-  }
-
 
   ClearLibraryCache({libraryId, keepParams=false}) {
     if(!this.libraries[libraryId]) { return; }

@@ -4,10 +4,10 @@ import Path from "path";
 import {observer} from "mobx-react";
 import JSONField from "@/components/JSONField";
 import ActionsToolbar from "@/components/ActionsToolbar";
-import {libraryStore, routeStore} from "@/stores";
-import {CopyableField, Linkish, PageHeader, LabelledField, Copy} from "@/components/Components";
+import {libraryStore, objectStore, routeStore} from "@/stores";
+import {CopyableField, Linkish, PageHeader, LabelledField} from "@/components/Components";
 import {Tabs} from "@mantine/core";
-import {useParams} from "wouter";
+import {useLocation, useParams} from "wouter";
 import AsyncComponent from "@/components/AsyncComponent";
 import DataTable from "@/components/DataTable";
 import ImageIcon from "@/components/ImageIcon";
@@ -17,54 +17,82 @@ import RefreshIcon from "@/assets/icons/refresh.svg";
 import ContentIcon from "@/assets/icons/content.svg";
 import VideoIcon from "@/assets/icons/video.svg";
 import ContentLibraryGroups from "@/pages/content/ContentLibraryGroups";
+import ContentBrowser from "@/components/ContentBrowser";
+import {Confirm} from "@/components/Confirm";
 
 const S = CreateModuleClassMatcher();
 
 const Actions = observer(({Reload}) => {
+  const [, navigate] = useLocation();
   const [showCopyObjectModal, setShowCopyObjectModal] = useState(false);
 
   return (
-    <ActionsToolbar
-      iconActions={[
-        {
-          icon: RefreshIcon,
-          label: "Refresh",
-          onClick: Reload
-        }
-      ]}
-      actions={[
-        {
-          label: "Back",
-          type: "link",
-          path: Path.dirname(routeStore.path),
-          variant: "secondary"
-        },
-        {
-          label: "Manage",
-          type: "link",
-          hidden: !(libraryStore.library.isOwner || libraryStore.library.isManager),
-          path: UrlJoin(routeStore.path, "edit"),
-        },
-        {
-          label: "Types",
-          type: "link",
-          hidden: !libraryStore.library.isOwner,
-          path: UrlJoin(routeStore.path, "types")
-        },
-        {
-          label: libraryStore.library.isContentSpaceLibrary ? "New Content Type" : "Create",
-          type: "link",
-          hidden: !libraryStore.library.canContribute,
-          path: UrlJoin(routeStore.path, "create")
-        },
-        {
-          label: "Create From Existing",
-          type: "button",
-          hidden: libraryStore.library.isContentSpaceLibrary || !(libraryStore.library.isManager && libraryStore.library.canContribute),
-          onClick: () => setShowCopyObjectModal(true)
-        }
-      ]}
-    />
+    <>
+      <ActionsToolbar
+        iconActions={[
+          {
+            icon: RefreshIcon,
+            label: "Refresh",
+            onClick: Reload
+          }
+        ]}
+        actions={[
+          {
+            label: "Back",
+            type: "link",
+            path: Path.dirname(routeStore.path),
+            variant: "secondary"
+          },
+          {
+            label: "Manage",
+            type: "link",
+            hidden: !(libraryStore.library.isOwner || libraryStore.library.isManager),
+            path: UrlJoin(routeStore.path, "edit"),
+          },
+          {
+            label: "Types",
+            type: "link",
+            hidden: !libraryStore.library.isOwner,
+            path: UrlJoin(routeStore.path, "types")
+          },
+          {
+            label: libraryStore.library.isContentSpaceLibrary ? "New Content Type" : "Create",
+            type: "link",
+            hidden: !libraryStore.library.canContribute,
+            path: UrlJoin(routeStore.path, "create")
+          },
+          {
+            label: "Create From Existing",
+            type: "button",
+            hidden: libraryStore.library.isContentSpaceLibrary || !(libraryStore.library.isManager && libraryStore.library.canContribute),
+            onClick: () => setShowCopyObjectModal(true)
+          }
+        ]}
+      />
+      {
+        !showCopyObjectModal ? null :
+          <ContentBrowser
+            header="Select Object to Copy"
+            Close={() => setShowCopyObjectModal(false)}
+            onSelect={async ({versionHash, name}) => {
+              await Confirm({
+                title: "Create from Existing Object",
+                message: `Are you sure you want to copy '${name}' into this library?`,
+                onConfirm: async () => {
+                  setShowCopyObjectModal(false);
+
+                  const {id} = await objectStore.CopyContentObject({
+                    libraryId: libraryStore.libraryId,
+                    originalVersionHash: versionHash
+                  });
+
+                  navigate(UrlJoin("/content", libraryStore.libraryId, id));
+                }
+              });
+            }}
+          />
+      }
+    </>
   );
 });
 
@@ -161,7 +189,7 @@ const LibraryInfo = observer(() => {
 const LibraryContent = observer(() => {
   const {libraryId} = useParams();
 
-  const records = Object.values(libraryStore.library.objects || {});
+  const records = libraryStore.library.objects || [];
   return (
     <DataTable
       totalRecords={libraryStore.library.objectsCount}
