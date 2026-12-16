@@ -7,7 +7,7 @@
 }
 
 .events {
-  max-width: 1000px;
+  //max-width: 1000px;
 
   &__load {
     display: flex;
@@ -26,6 +26,10 @@
   &__block-input {
     text-align: right;
     padding-right: 30px;
+  }
+
+  &__spacer {
+    flex-grow: 1;
   }
 }
 

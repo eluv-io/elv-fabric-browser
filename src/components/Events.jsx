@@ -207,7 +207,7 @@ class Events extends React.Component {
     return (
       <div className={S("event-controls")}>
         <TextInput
-          label="Filter"
+          aria-label="Filter"
           w={400}
           value={this.state.filterInput}
           placeholder="Filter..."
@@ -228,6 +228,7 @@ class Events extends React.Component {
               />
           }
         />
+        <div className={S("event-controls__spacer")} />
         <NumberInput
           label="From"
           name="fromBlock"
