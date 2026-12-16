@@ -42,3 +42,13 @@
 .delete-version-button {
   min-width: 250px;
 }
+
+.object-version {
+  border-left: 2px solid var(--color-border);
+  padding-left: 20px;
+  margin: 50px 0 50px 30px;
+}
+
+.version-title {
+  color: var(--color-text-highlight);
+}

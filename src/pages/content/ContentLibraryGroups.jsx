@@ -569,11 +569,10 @@ const ContentLibraryGroups = observer(() => {
     <>
       <div style={{marginBottom: 20}} className={S("inline-apart")}>
         <Tabs
-          color="var(--color-button-secondary)"
           variant="pills"
-          autoContrast
           value={tab}
           onChange={setTab}
+          className={S("tabs--secondary")}
         >
           <Tabs.List>
             <Tabs.Tab value="accessor">View</Tabs.Tab>

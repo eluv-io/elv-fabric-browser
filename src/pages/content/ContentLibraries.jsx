@@ -2,7 +2,7 @@ import UrlJoin from "url-join";
 import ActionsToolbar from "@/components/ActionsToolbar";
 import {libraryStore} from "@/stores";
 import {observer} from "mobx-react";
-import {CopyableField, Linkish, PageHeader} from "@/components/Components";
+import {Button, CopyableField, Linkish, PageHeader} from "@/components/Components";
 import DataTable from "@/components/DataTable";
 import ImageIcon from "@/components/ImageIcon";
 import {CreateModuleClassMatcher} from "@/utils/Helpers";
@@ -14,6 +14,11 @@ const S = CreateModuleClassMatcher();
 const LibrariesTable = observer(() => {
   return (
     <DataTable
+      rightActions={
+        <Button to="/content/create">
+          New Library
+        </Button>
+      }
       records={Object.values(libraryStore.libraries)}
       totalRecords={libraryStore.count}
       Load={params => libraryStore.ListContentLibraries({params})}
@@ -47,16 +52,7 @@ const LibrariesTable = observer(() => {
 const ContentLibrariesPage = observer(() => {
   return (
     <div className="page-container">
-      <ActionsToolbar
-        actions={[
-          {
-            label: "New Library",
-            type: "link",
-            path: UrlJoin("/content", "create")
-          }
-        ]}
-      />
-      <PageHeader header="Content Libraries" />
+      <ActionsToolbar header="Content Libraries"/>
       <LibrariesTable />
     </div>
   );

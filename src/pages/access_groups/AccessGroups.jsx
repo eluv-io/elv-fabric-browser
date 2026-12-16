@@ -2,7 +2,7 @@ import UrlJoin from "url-join";
 import ActionsToolbar from "@/components/ActionsToolbar";
 import {groupStore} from "@/stores";
 import {observer} from "mobx-react";
-import {CopyableField, Linkish, PageHeader} from "@/components/Components";
+import {Button, CopyableField, Linkish, PageHeader} from "@/components/Components";
 import DataTable from "@/components/DataTable";
 import ImageIcon from "@/components/ImageIcon";
 import {CreateModuleClassMatcher} from "@/utils/Helpers";
@@ -14,6 +14,11 @@ const S = CreateModuleClassMatcher();
 const AccessGroupsTable = observer(() => {
   return (
     <DataTable
+      rightActions={
+        <Button to="/access_groups/create">
+          New Access Group
+        </Button>
+      }
       records={Object.values(groupStore.accessGroups)}
       totalRecords={groupStore.accessGroupsCount}
       Load={async params => await groupStore.ListAccessGroups({params})}
@@ -46,17 +51,7 @@ const AccessGroupsTable = observer(() => {
 const AccessGroupsPage = observer(() => {
   return (
     <div className="page-container">
-      <ActionsToolbar
-        actions={[
-          {
-            label: "New Access Group",
-            type: "link",
-            path: "/access-groups/create"
-          }
-        ]}
-      />
-
-      <PageHeader header="Access Groups" />
+      <ActionsToolbar header="Access Groups"/>
       <AccessGroupsTable />
     </div>
   );

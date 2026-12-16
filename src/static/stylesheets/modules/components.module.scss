@@ -1,5 +1,5 @@
 .page-header {
-  margin: 20px 0 10px;
+  margin: 10px 0;
 
   &__header {
     font-size: 22px;
@@ -16,11 +16,16 @@
   display: flex;
   position: relative;
   cursor: pointer;
+  border: 0;
   border-radius: 5px;
   font-weight: 600;
   width: max-content;
   padding-inline: 10px;
-  transition: filter 0.25s ease, border 0.25s ease, background-color 0.25s ease;
+  transition: all 0.25s ease;
+  user-select: none;
+  text-decoration: none;
+  -webkit-user-drag: none;
+  background-color: transparent;
 
   &:hover,
   &:focus-visible,
@@ -28,9 +33,15 @@
     filter: brightness(115%);
   }
 
+  &:active {
+    &:not(.button--disabled) {
+      translate: 0 1px;
+    }
+  }
+
+  &--disabled,
   &:disabled {
     filter: unset;
-    opacity: 0.7;
     cursor: not-allowed;
 
     &.button--icon {
@@ -85,21 +96,37 @@
   }
 
   &--primary {
-    background-color: var(--color-text-highlight);
-    border: 1px solid var(--color-text-highlight);
-    color: white;
+    background-color: var(--button-color-primary);
+    border: 1px solid var(--button-border-primary);
+    color: var(--button-text-primary);
+
+    &.button--disabled {
+      background-color: var(--button-color-primary-disabled);
+      border: 1px solid var(--button-border-primary-disabled);
+      color: var(--button-text-primary-disabled);
+    }
   }
 
   &--secondary {
-    background-color: var(--color-button-secondary);
-    border: 1px solid var(--color-button-secondary);
-    color: white;
+    background-color: var(--button-color-secondary);
+    border: 1px solid var(--button-border-secondary);
+    color: var(--button-text-secondary);
+
+    &.button--disabled {
+      opacity: 0.7;
+    }
   }
 
   &--outline {
-    background-color: white;
-    border: 1px solid var(--color-text-highlight);
-    color: var(--color-text-highlight);
+    background-color: var(--button-color-outline);
+    border: 1px solid var(--button-border-outline);
+    color: var(--button-text-outline);
+
+    &.button--disabled {
+      background-color: var(--button-color-outline-disabled);
+      border: 1px solid var(--button-border-outline-disabled);
+      color: var(--button-text-outline-disabled);
+    }
   }
 
   &--outline-subtle {
@@ -107,6 +134,17 @@
     border: 1px solid var(--color-border-dark);
     color: var(--color-text-secondary);
     font-weight: 400;
+
+    &.button--disabled {
+      opacity: 0.7;
+    }
+
+    &:hover,
+    &:focus-visible,
+    &:active {
+      filter: none;
+      background-color: var(--button-color-outline);
+    }
   }
 
   &--icon {
@@ -122,7 +160,7 @@
 
   &--size-md {
     min-width: 120px;
-    height: 34px;
+    height: 36px;
     font-size: 14px;
   }
 

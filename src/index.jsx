@@ -41,9 +41,9 @@ const AppContent = () => {
   return (
     <>
       <NavigationBar />
-      <div className="app__content">
+      <main className="app__content">
         <Routes />
-      </div>
+      </main>
       <Notifications />
     </>
   );

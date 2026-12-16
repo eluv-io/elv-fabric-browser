@@ -1500,7 +1500,7 @@ const OwnerCapsSection = observer(({Reload}) => {
 
   return (
     <LabelledField label="Encryption Keys" alignTop>
-      <ToggleSection label="Encryption Keys">
+      <ToggleSection size="sm" label="Encryption Keys">
         <div className={S("stack")}>
           {
             capKeys.length === 0 ?
@@ -1614,7 +1614,8 @@ const DownloadPart = observer(({libraryId, objectId, versionHash, partHash, part
 
   return (
     <Button
-      variant={progress ? "primary" : "outline-subtle"}
+      variant={progress ? "outline" : "outline-subtle"}
+      size="sm"
       loading={false}
       onClick={async () => {
         setProgress("0.0%");
@@ -1672,7 +1673,7 @@ const ObjectParts = observer(({version}) => {
   );
 });
 
-const ObjectVersion = observer(({versionHash, latestVersion=false, selected, Reload}) => {
+const ObjectVersion = observer(({versionHash, versionNumber, latestVersion=false, selected, Reload}) => {
   const [ref, setRef] = useState(undefined);
 
   let version = objectStore.object;
@@ -1695,83 +1696,25 @@ const ObjectVersion = observer(({versionHash, latestVersion=false, selected, Rel
   if(!version) { return null; }
 
   return (
-    <div ref={setRef} className={"version-info " + (latestVersion ? "" : "indented version-visible")}>
-      {
-        !latestVersion ? null :
-          <div className={S("section-title")}>Latest Version</div>
-      }
-
-      <div className={S("indented")}>
-        <LabelledField label="Hash" copyValue={versionHash}>
-          <div className={S("help-text")}>
-            { versionHash }
-          </div>
-        </LabelledField>
-
+    <div
+      ref={setRef}
+      className={S(!latestVersion ? "object-version" : "")}
+    >
+      <div className={S("section-title", "version-title")}>
+        <span>
+          {
+            latestVersion ? "Latest Version" :
+              `Version ${versionNumber}`
+          }
+        </span>
         {
-          version.isContentType ? null :
-            <LabelledField label="Type">
-              {
-                !version.type ? "None" :
-                  <span className={S("inline-text")}>
-                    <Linkish className={S("inline-link")} to={UrlJoin("/content-types", version.typeInfo.id)}>
-                      { version.typeInfo?.name || version.typeInfo.id }
-                    </Linkish>
-                    <CopyableField value={version.typeInfo.id} className={S("help-text")}>
-                      ({version.typeInfo.id})
-                    </CopyableField>
-                  </span>
-              }
-            </LabelledField>
-        }
-
-        <CommitInfo versionHash={versionHash} />
-
-        <br />
-
-        <ToggleSection label="Metadata">
-          <JSONField
-            json={version.meta}
-            className={S("component")}
-            DiffComponent={
-              !hasPreviousVersion ? null :
-                () => <Diff json={version} />
-            }
-          />
-        </ToggleSection>
-
-        <ToggleSection label="Parts" indent>
-          <AsyncComponent
-            Load={
-              async () => {
-                await objectStore.ContentObjectParts({
-                  versionHash
-                });
-              }
-            }
-            render={() => (
-              <>
-                <LabelledField label="Total Parts">
-                  { version.parts ? version.parts.length.toString() : "" }
-                </LabelledField>
-
-                <LabelledField label="Total size">
-                  { PrettyBytes((version.parts || []).reduce((a, part) => a + part.size, 0)) }
-                </LabelledField>
-
-                <ObjectParts version={version} />
-              </>
-            )}
-          />
-        </ToggleSection>
-
-        {
-          !(objectStore.object.isOwner || objectStore.objectcanEdit) ? null :
+          !(objectStore.object.isOwner || objectStore.object.canEdit) ? null :
             <>
               <br />
-              <Button
-                variant="primary"
-                className={S("delete-version-button")}
+              <IconButton
+                title="Delete Content Object Version"
+                icon={DeleteIcon}
+                size="sm"
                 onClick={async () => await Confirm({
                   title: "Delete Content Version",
                   message: "Are you sure you want to delete this version?",
@@ -1789,10 +1732,74 @@ const ObjectVersion = observer(({versionHash, latestVersion=false, selected, Rel
                 })}
               >
                 Delete Content Version
-              </Button>
+              </IconButton>
             </>
         }
-        <br/><br/>
+      </div>
+
+      <div className={S("indented")}>
+        <LabelledField label="Hash" copyValue={versionHash}>
+          <div className={S("help-text")}>
+            {versionHash}
+          </div>
+        </LabelledField>
+
+        {
+          version.isContentType ? null :
+            <LabelledField label="Type">
+              {
+                !version.type ? "None" :
+                  <span className={S("inline-text")}>
+                    <Linkish className={S("inline-link")} to={UrlJoin("/content-types", version.typeInfo.id)}>
+                      {version.typeInfo?.name || version.typeInfo.id}
+                    </Linkish>
+                    <CopyableField value={version.typeInfo.id} className={S("help-text")}>
+                      ({version.typeInfo.id})
+                    </CopyableField>
+                  </span>
+              }
+            </LabelledField>
+        }
+
+        <CommitInfo versionHash={versionHash}/>
+
+        <br/>
+
+        <ToggleSection label="Metadata">
+          <JSONField
+            json={version.meta}
+            className={S("component")}
+            DiffComponent={
+              !hasPreviousVersion ? null :
+                () => <Diff json={version}/>
+            }
+          />
+        </ToggleSection>
+
+        <ToggleSection label="Parts" indent>
+          <AsyncComponent
+            Load={
+              async () => {
+                await objectStore.ContentObjectParts({
+                  versionHash
+                });
+              }
+            }
+            render={() => (
+              <>
+                <LabelledField label="Total Parts">
+                  {version.parts ? version.parts.length.toString() : ""}
+                </LabelledField>
+
+                <LabelledField label="Total size">
+                  {PrettyBytes((version.parts || []).reduce((a, part) => a + part.size, 0))}
+                </LabelledField>
+
+                <ObjectParts version={version}/>
+              </>
+            )}
+          />
+        </ToggleSection>
       </div>
     </div>
   );
@@ -1821,6 +1828,7 @@ const PreviousVersions = observer(({urlVersionHash, Reload}) => {
             }
             render={() =>
               <ObjectVersion
+                versionNumber={versionNumber}
                 versionHash={versionHash}
                 selected={urlVersionHash && urlVersionHash === versionHash}
                 Reload={Reload}
@@ -1939,13 +1947,13 @@ const ObjectInfo = observer(({tokenInfo, Reload}) => {
 
       <div style={{marginTop: 20}} className={S("separator")}/>
 
+      <br />
       <ObjectVersion versionHash={object.hash} latestVersion Reload={Reload}/>
-
-      <br/>
 
       {
         object.versionCount === 0 ? null :
           <>
+            <br />
             <div className={S("section-title")}>Previous Versions</div>
             <ToggleSection
               label="Previous Versions"

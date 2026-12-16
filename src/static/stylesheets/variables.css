@@ -11,7 +11,6 @@
   --color-icon-light: #9B9B9B;
   --color-border: #f2f2f2;
   --color-border-dark: #ced4da;
-  --color-button-secondary: #868E96;
 
   --background-hover: #f0f0f0;
   --background-active: #EBF3FC;
@@ -30,6 +29,31 @@
   --box-shadow: 5px 5px 10px rgba(0, 0, 0, 10%);
 
   --animation-fade-in: fadein;
+
+  --button-color-primary: #0073D6;
+  --button-text-primary: #FFFFFF;
+  --button-border-primary: var(--button-color-primary);
+  --button-color-primary-disabled: #EAECEF;
+  --button-text-primary-disabled: #AAB5BE;
+  --button-border-primary-disabled: var(--button-color-primary-disabled);
+
+  --button-color-secondary: #6B6B6B;
+  --button-text-secondary: #FFFFFF;
+  --button-border-secondary: var(--button-color-secondary);
+
+  --button-color-outline: #F5F7FF;
+  --button-text-outline: #4489DF;
+  --button-border-outline: var(--button-text-outline);
+  --button-color-outline-disabled: #FFF;
+  --button-text-outline-disabled: #D5DADD;
+  --button-border-outline-disabled: #C1C7CA;
+
+  --tab-color-secondary: #F5F5F5;
+  --tab-text-secondary: #3C3C3C;
+  --tab-border-secondary: #e8e8e8;
+
+  /* Mantine overrides */
+  --mantine-radius-default: 5px;
 }
 
 @keyframes fadein {

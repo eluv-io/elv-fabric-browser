@@ -84,10 +84,9 @@ const JSONField = observer(({json, diffJson, rawOnly=false, DiffComponent, class
     <div className={JoinClassNames(S("json"), className)}>
       <Tabs
         variant="pills"
-        color="var(--background-secondary)"
-        autoContrast
         value={viewType}
         onChange={setViewType}
+        className={S("tabs--secondary")}
         classNames={{
           tab: S("json__tab")
         }}

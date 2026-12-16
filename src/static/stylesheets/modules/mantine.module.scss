@@ -10,6 +10,7 @@
 
 .tooltip {
   --tooltip-bg: var(--background-primary);
+  color: var(--color-text-secondary);
   border: 2px solid var(--color-border);
   max-width: 600px;
   padding: 10px;
@@ -18,7 +19,7 @@
 .tabs {
   &__tab {
     font-weight: 600;
-    font-size: 16px;
+    font-size: 14px;
     padding-inline: 30px;
     transition: color 0.25s ease, background-color 0.25s ease;
   }

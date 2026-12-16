@@ -6,10 +6,13 @@ import {observer} from "mobx-react";
 import {eventsStore} from "@/stores";
 import {Button, IconButton} from "@/components/Components";
 import {CreateModuleClassMatcher, onEnterPressed} from "@/utils/Helpers";
+import ImageIcon from "@/components/ImageIcon";
+import {NumberInput, TextInput} from "@mantine/core";
 
 import WatchIcon from "@/assets/icons/eye.svg";
 import StopWatchingIcon from "@/assets/icons/eye-off.svg";
-import {NumberInput, TextInput} from "@mantine/core";
+import SearchIcon from "@/assets/icons/search.svg";
+import XIcon from "@/assets/icons/x.svg";
 
 const S = CreateModuleClassMatcher(ContractStyles);
 
@@ -189,7 +192,7 @@ class Events extends React.Component {
     if(this.state.fromBlock <= 1) { return null; }
 
     return (
-      <Button size="sm" variant="secondary" onClick={this.LoadMoreEvents}>
+      <Button size="sm" onClick={this.LoadMoreEvents}>
         Load More Events
       </Button>
     );
@@ -205,10 +208,25 @@ class Events extends React.Component {
       <div className={S("event-controls")}>
         <TextInput
           label="Filter"
+          w={400}
           value={this.state.filterInput}
           placeholder="Filter..."
           onChange={this.HandleFilterChange}
           onKeyDown={onEnterPressed(Request)}
+          leftSection={<ImageIcon icon={SearchIcon} className={S("input-icon")}/>}
+          rightSection={
+            !this.state.filterInput ? null :
+              <IconButton
+                size="sm"
+                icon={XIcon}
+                onClick={() => {
+                  this.setState({
+                    filterInput: "",
+                    filter: ""
+                  });
+                }}
+              />
+          }
         />
         <NumberInput
           label="From"
@@ -217,9 +235,11 @@ class Events extends React.Component {
           value={this.state.fromBlock}
           min={0}
           max={this.state.toBlock}
+          w={150}
           placeholder="From Block Number..."
           onChange={value => this.setState({fromBlock: parseInt(value)})}
           onKeyDown={onEnterPressed(Request)}
+          classNames={{input: S("event-controls__block-input")}}
         />
         <NumberInput
           label="To"
@@ -227,9 +247,11 @@ class Events extends React.Component {
           allowDecimal={false}
           value={this.state.toBlock}
           min={this.state.fromBlock}
+          w={150}
           placeholder="To Block Number..."
           onChange={value => this.setState({toBlock: parseInt(value)})}
           onKeyDown={onEnterPressed(Request)}
+          classNames={{input: S("event-controls__block-input")}}
         />
 
         <Button onClick={Request}>

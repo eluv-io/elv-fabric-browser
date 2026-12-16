@@ -3,7 +3,7 @@ import CommonStyles from "@/assets/stylesheets/modules/common.module.scss";
 import {useState} from "react";
 import {observer} from "mobx-react";
 import {libraryStore} from "@/stores";
-import {Redirect, useLocation} from "wouter";
+import {useLocation} from "wouter";
 import {Button} from "@/components/Components";
 import {CreateModuleClassMatcher, onEnterPressed} from "@/utils/Helpers";
 import {TextInput} from "@mantine/core";
@@ -40,7 +40,7 @@ const ContentLookup = observer(() => {
         placeholder="Find content by ID, version hash or address"
         className={S("content-lookup__input")}
       />
-      <Button onClick={Lookup}>
+      <Button onClick={Lookup} variant="outline-subtle">
         Search
       </Button>
     </div>

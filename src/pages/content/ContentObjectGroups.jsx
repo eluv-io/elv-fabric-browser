@@ -415,11 +415,10 @@ const ContentObjectGroups = observer(({type}) => {
     <>
       <div style={{marginBottom: 20}} className={S("inline-apart")}>
         <Tabs
-          color="var(--color-button-secondary)"
           variant="pills"
-          autoContrast
           value={tab}
           onChange={setTab}
+          className={S("tabs", "tabs--secondary")}
         >
           <Tabs.List>
             <Tabs.Tab value="see">See</Tabs.Tab>

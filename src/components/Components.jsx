@@ -67,6 +67,7 @@ export const Button = observer(({
   return (
     <Linkish
       {...props}
+      draggable={false}
       disabled={disabled}
       onClick={
         !onClick || disabled || isLoading || clickLoading ? null :
@@ -87,6 +88,7 @@ export const Button = observer(({
           "button",
           `button--${variant || "primary"}`,
           `button--size-${size || "md"}`,
+          disabled ? "button--disabled" : "",
           loading || isLoading ? "button--loading" : ""
         ),
         className
@@ -283,6 +285,8 @@ export const LabelledField = ({
 };
 
 export const PageHeader = observer(({header, subHeader}) => {
+  if(!header && !subHeader) { return null; }
+
   return (
     <div className={S("page-header")}>
       <h3 className={S("page-header__header")}>
@@ -297,7 +301,7 @@ export const PageHeader = observer(({header, subHeader}) => {
   );
 });
 
-export const ToggleSection = observer(({label="Toggle", toggleOpen=false, indent=false, children, className=""}) => {
+export const ToggleSection = observer(({label="Toggle", size="md", toggleOpen=false, indent=false, children, className=""}) => {
   const [opened, setOpened] = useState(toggleOpen);
 
   return (
@@ -305,6 +309,7 @@ export const ToggleSection = observer(({label="Toggle", toggleOpen=false, indent
       <Button
         variant={opened ? "outline" : "outline-subtle"}
         onClick={() => setOpened(!opened)}
+        size={size}
         className={S("toggle-section__button")}
       >
         {opened ? "Hide" : "Show"} {label}

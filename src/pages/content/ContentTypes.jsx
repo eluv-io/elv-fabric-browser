@@ -2,7 +2,7 @@ import UrlJoin from "url-join";
 import ActionsToolbar from "@/components/ActionsToolbar";
 import {typeStore} from "@/stores";
 import {observer} from "mobx-react";
-import {CopyableField, Linkish, PageHeader} from "@/components/Components";
+import {Button, CopyableField, Linkish, PageHeader} from "@/components/Components";
 import DataTable from "@/components/DataTable";
 import ImageIcon from "@/components/ImageIcon";
 import {CreateModuleClassMatcher} from "@/utils/Helpers";
@@ -14,6 +14,11 @@ const S = CreateModuleClassMatcher();
 const ContentTypesTable = observer(() => {
   return (
     <DataTable
+      rightActions={
+        <Button to="/content-types/create">
+          New Content Type
+        </Button>
+      }
       records={typeStore.types}
       totalRecords={typeStore.count}
       Load={params => typeStore.ListContentTypes({params})}
@@ -46,16 +51,7 @@ const ContentTypesTable = observer(() => {
 const ContentTypesPage = observer(() => {
   return (
     <div className="page-container contents-page-container">
-      <ActionsToolbar
-        actions={[
-          {
-            label: "New Content Type",
-            type: "link",
-            path: "/content-types/create"
-          }
-        ]}
-      />
-      <PageHeader header="Content Types" />
+      <ActionsToolbar header="Content Types" />
       <ContentTypesTable />
     </div>
   );

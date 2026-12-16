@@ -3,7 +3,7 @@ import CommonStyles from "@/assets/stylesheets/modules/common.module.scss";
 import ContentLookup from "@/components/ContentLookup";
 import {objectStore} from "@/stores";
 import {observer} from "mobx-react";
-import {Button, IconButton, Linkish} from "@/components/Components";
+import {Button, IconButton, Linkish, PageHeader} from "@/components/Components";
 import {CreateModuleClassMatcher} from "@/utils/Helpers";
 import {Popover} from "@mantine/core";
 
@@ -12,7 +12,14 @@ import {useState} from "react";
 
 const S = CreateModuleClassMatcher(CommonStyles);
 
-const ActionsToolbar = observer(({actions, iconActions, SaveDraft, showContentLookup=true}) => {
+const ActionsToolbar = observer(({
+  header,
+  subheader,
+  actions,
+  iconActions,
+  SaveDraft,
+  showContentLookup=true
+}) => {
   if(!actions) { actions = []; }
 
   let saveDraftButton;
@@ -115,6 +122,7 @@ const ActionsToolbar = observer(({actions, iconActions, SaveDraft, showContentLo
   return (
     <div className={S("actions-toolbar")}>
       <div className={S("actions-toolbar__left")}>
+        <PageHeader header={header} subHeader={subheader} />
         { primaryActions }
         { MoreOptionsDropdown() }
         { saveDraftButton }

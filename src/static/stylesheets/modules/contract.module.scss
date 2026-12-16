@@ -22,6 +22,11 @@
   align-items: flex-end;
   gap: 10px;
   margin-bottom: 20px;
+
+  &__block-input {
+    text-align: right;
+    padding-right: 30px;
+  }
 }
 
 .event-logs {
@@ -71,6 +76,8 @@
 
   &__title {
     font-weight: 600;
+    font-size: 16px;
+    color: var(--color-text-highlight);
   }
 
   &__info {
@@ -82,6 +89,7 @@
     padding: 10px;
     border: 1px solid var(--color-border);
     border-radius: 5px;
+    background-color: #F8F9FD;
   }
 }
 
@@ -102,7 +110,6 @@
   &__info {
     color: var(--color-text-tertiary);
   }
-
 
   &__field {
     display: flex;
