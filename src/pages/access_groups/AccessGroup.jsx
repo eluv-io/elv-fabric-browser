@@ -379,10 +379,11 @@ export default observer(AccessGroup);
 
 import {observer} from "mobx-react";
 import ActionsToolbar from "@/components/ActionsToolbar";
-import {groupStore, libraryStore, objectStore} from "@/stores";
+import {groupStore} from "@/stores";
 import AsyncComponent from "@/components/AsyncComponent";
 import {useState} from "react";
 import {
+  Button,
   CopyableField,
   IconButton,
   LabelledField,
@@ -390,11 +391,11 @@ import {
   PageHeader,
   ToggleSection
 } from "@/components/Components";
-import {useLocation, useParams} from "wouter";
+import {useLocation} from "wouter";
 import UrlJoin from "url-join";
 import JSONField from "@/components/JSONField";
 import {CreateModuleClassMatcher, FormatAddress, ValidAddress} from "@/utils/Helpers";
-import {Checkbox, Select, Tabs, Textarea, TextInput, Tooltip} from "@mantine/core";
+import {Checkbox, Select, Tabs, TextInput} from "@mantine/core";
 import ImageIcon from "@/components/ImageIcon";
 import DataTable from "@/components/DataTable";
 
@@ -407,8 +408,8 @@ import {Confirm} from "@/components/Confirm";
 
 const S = CreateModuleClassMatcher();
 
-const AddMemberForm = observer(({Reload, Close}) => {
-  const [formData, setFormData] = useState({address: "", manager: false});
+const AddMemberForm = observer(({initialManager=false, Reload, Close}) => {
+  const [formData, setFormData] = useState({address: "", manager: initialManager});
   const [addressValid, setAddressValid] = useState(true);
 
   return (
@@ -467,9 +468,8 @@ const AddMemberForm = observer(({Reload, Close}) => {
   );
 });
 
-const Actions = observer(({Reload, ReloadMembers}) => {
+const Actions = observer(({showAddMemberForm, setShowAddMemberForm, Reload, ReloadMembers}) => {
   const [location] = useLocation();
-  const [showAddMemberForm, setShowAddMemberForm] = useState(false);
 
   return (
     <>
@@ -530,6 +530,7 @@ const Actions = observer(({Reload, ReloadMembers}) => {
       {
         !showAddMemberForm ? null :
           <AddMemberForm
+            initialManager={showAddMemberForm === "managers"}
             Reload={ReloadMembers}
             Close={() => setShowAddMemberForm(false)}
           />
@@ -538,7 +539,7 @@ const Actions = observer(({Reload, ReloadMembers}) => {
   );
 });
 
-const Members = observer(({tab}) => {
+const Members = observer(({tab, setShowAddMemberForm}) => {
   const [reloadKey, setReloadKey] = useState(1);
 
   const canRemove = (
@@ -548,6 +549,11 @@ const Members = observer(({tab}) => {
 
   return (
     <DataTable
+      rightActions={
+        <Button onClick={() => setShowAddMemberForm(tab)}>
+          Add {tab === "managers" ? "Manager" : "Member"}
+        </Button>
+      }
       key={`table-${tab}-${reloadKey}`}
       records={
         Object.values(
@@ -657,6 +663,7 @@ const Permissions = observer(({Reload}) => {
 const PageContent = observer(({Reload}) => {
   const [location] = useLocation();
   const [tab, setTab] = useState("members");
+  const [showAddMemberForm, setShowAddMemberForm] = useState(false);
   const [membersReloadKey, setMembersReloadKey] = useState(0);
   const group = groupStore.accessGroup;
 
@@ -665,6 +672,8 @@ const PageContent = observer(({Reload}) => {
   return (
     <div className="page-container">
       <Actions
+        showAddMemberForm={showAddMemberForm}
+        setShowAddMemberForm={setShowAddMemberForm}
         Reload={Reload}
         ReloadMembers={() => setMembersReloadKey(membersReloadKey + 1)}
       />
@@ -734,7 +743,11 @@ const PageContent = observer(({Reload}) => {
             type="accessGroup"
             addressOrId={group.address}
           /> :
-          <Members tab={tab} key={membersReloadKey} />
+          <Members
+            tab={tab}
+            key={membersReloadKey}
+            setShowAddMemberForm={setShowAddMemberForm}
+          />
       }
     </div>
   );
