@@ -1,7 +1,7 @@
 .method-form {
   margin-top: 20px;
-  border: 1px solid var(--color-border);
-  padding: 0 20px 20px;
+  border: 1px solid var(--color-border-dark);
+  padding: 10px 20px 20px;
   width: 800px;
   border-radius: 5px;
 }
@@ -67,7 +67,7 @@
   padding: 10px;
   font-size: 12px;
   border-radius: 5px;
-  margin-bottom: 5px;
+  margin-bottom: 10px;
 
   &__header {
     display: flex;
@@ -78,7 +78,7 @@
 
   &__title {
     font-weight: 600;
-    font-size: 16px;
+    font-size: 18px;
     color: var(--color-text-highlight);
   }
 
@@ -109,11 +109,13 @@
 
   &__title {
     font-weight: 700;
-    color: var(--color-text-primary);
+    font-size: 14px;
+    color: var(--color-text-secondary);
   }
 
   &__info {
     color: var(--color-text-tertiary);
+    font-size: 14px;
   }
 
   &__field {

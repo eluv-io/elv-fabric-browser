@@ -105,7 +105,7 @@ const ActionsToolbar = observer(({
 
   const iconActionElements = !iconActions ? null :
     iconActions.map((action, index) => {
-      const {className, icon, label, onClick, key} = action;
+      const {className, icon, label, onClick, key, size, variant} = action;
 
       return (
         <IconButton
@@ -114,7 +114,8 @@ const ActionsToolbar = observer(({
           label={label}
           onClick={onClick}
           key={key || index}
-          variant="light"
+          size={size || "md"}
+          variant={variant || "light"}
         />
       );
     });

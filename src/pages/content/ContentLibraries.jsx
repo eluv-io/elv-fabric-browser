@@ -2,7 +2,7 @@ import UrlJoin from "url-join";
 import ActionsToolbar from "@/components/ActionsToolbar";
 import {libraryStore} from "@/stores";
 import {observer} from "mobx-react";
-import {Button, CopyableField, Linkish, PageHeader} from "@/components/Components";
+import {Button, CopyableField, Linkish} from "@/components/Components";
 import DataTable from "@/components/DataTable";
 import ImageIcon from "@/components/ImageIcon";
 import {CreateModuleClassMatcher} from "@/utils/Helpers";

@@ -8,7 +8,7 @@
   --color-text-highlight: #4489DF;
   --color-text-error: #DD3333;
   --color-icon: #6B6B6B;
-  --color-icon-light: #9B9B9B;
+  --color-icon-light: #afafaf;
   --color-border: #f2f2f2;
   --color-border-dark: #ced4da;
 
@@ -30,20 +30,32 @@
 
   --animation-fade-in: fadein;
 
-  --button-color-primary: #0073D6;
+  --button-color-primary: #4489DF;
   --button-text-primary: #FFFFFF;
   --button-border-primary: var(--button-color-primary);
+  --button-color-primary-active: #0073D6;
+  --button-text-primary-active: #FFFFFF;
+  --button-border-primary-active: var(--button-color-primary-active);
   --button-color-primary-disabled: #EAECEF;
   --button-text-primary-disabled: #AAB5BE;
   --button-border-primary-disabled: var(--button-color-primary-disabled);
 
-  --button-color-secondary: #6B6B6B;
+  --button-color-secondary: #838E97;
   --button-text-secondary: #FFFFFF;
   --button-border-secondary: var(--button-color-secondary);
+  --button-color-secondary-active: #6B6B6B;
+  --button-text-secondary-active: #FFFFFF;
+  --button-border-secondary-active: var(--button-color-secondary-active);
+  --button-color-secondary-disabled: #EAECEF;
+  --button-text-secondary-disabled: #AAB5BE;
+  --button-border-secondary-disabled: var(--button-color-secondary-disabled);
 
-  --button-color-outline: #F5F7FF;
+  --button-color-outline: #FFFFFF;
   --button-text-outline: #4489DF;
   --button-border-outline: var(--button-text-outline);
+  --button-color-outline-active: #F5F7FF;
+  --button-text-outline-active: #4489DF;
+  --button-border-outline-active: var(--button-text-outline-active);
   --button-color-outline-disabled: #FFF;
   --button-text-outline-disabled: #D5DADD;
   --button-border-outline-disabled: #C1C7CA;

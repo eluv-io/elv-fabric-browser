@@ -362,7 +362,7 @@ import {useEffect, useState} from "react";
 import {libraryStore, objectStore, typeStore} from "@/stores";
 import Form from "@/components/Form";
 import JSONEditField from "@/components/JSONEditField";
-import {Loader, Select, Tabs, TextInput} from "@mantine/core";
+import {Select, Tabs, TextInput} from "@mantine/core";
 import UrlJoin from "url-join";
 import {useLocation} from "wouter";
 import Fabric from "@/client/Fabric";
@@ -415,7 +415,17 @@ const ContentObjectForm = observer(({metadata, setMetadata, formData, setFormDat
 
   return (
     <Form
-      legend={objectStore.objectId ? "Update Content Object" : "Create Content Object"}
+      legend={
+        <>
+          <span>
+            {`${libraryStore.library.name || libraryStore.libraryId}`}
+          </span>
+          <span>&nbsp;/&nbsp;</span>
+          <b>
+            {objectStore.objectId ? "Update Content Object" : "Create Content Object"}
+          </b>
+        </>
+      }
       disabled={!metadataValid || !formData.name}
       showTopControls
       showBottomControls={false}

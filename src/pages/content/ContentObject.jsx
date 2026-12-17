@@ -1954,7 +1954,7 @@ const ObjectInfo = observer(({tokenInfo, Reload}) => {
         object.versionCount === 0 ? null :
           <>
             <br />
-            <div className={S("section-title")}>Previous Versions</div>
+            <div className={S("section-title", "version-title")}>Previous Versions</div>
             <ToggleSection
               label="Previous Versions"
               className="version-info"

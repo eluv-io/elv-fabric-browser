@@ -5,7 +5,7 @@ import {observer} from "mobx-react";
 import JSONField from "@/components/JSONField";
 import ActionsToolbar from "@/components/ActionsToolbar";
 import {libraryStore, objectStore, routeStore} from "@/stores";
-import {CopyableField, Linkish, PageHeader, LabelledField} from "@/components/Components";
+import {CopyableField, Linkish, PageHeader, LabelledField, Button} from "@/components/Components";
 import {Tabs} from "@mantine/core";
 import {useLocation, useParams} from "wouter";
 import AsyncComponent from "@/components/AsyncComponent";
@@ -192,6 +192,11 @@ const LibraryContent = observer(() => {
   const records = libraryStore.library.objects || [];
   return (
     <DataTable
+      rightActions={
+        <Button to={UrlJoin("/content", libraryId, "create")}>
+          New Content Object
+        </Button>
+      }
       totalRecords={libraryStore.library.objectsCount}
       records={records}
       Load={async (params) => await libraryStore.ListContentObjects({libraryId, params})}

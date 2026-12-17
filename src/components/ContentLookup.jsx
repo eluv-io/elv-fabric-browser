@@ -40,7 +40,7 @@ const ContentLookup = observer(() => {
         placeholder="Find content by ID, version hash or address"
         className={S("content-lookup__input")}
       />
-      <Button onClick={Lookup} variant="outline-subtle">
+      <Button onClick={Lookup} variant="outline">
         Search
       </Button>
     </div>
