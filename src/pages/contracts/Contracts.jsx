@@ -103,17 +103,14 @@ class Contracts extends React.Component {
           actions={[
             {
               label: "New Contract",
-              type: "link",
               path: "/contracts/compile"
             },
             {
               label: "Deploy Contract",
-              type: "link",
               path: "/contracts/deploy"
             },
             {
               label: "Watch Contract",
-              type: "link",
               path: "/contracts/watch"
             }
           ]}

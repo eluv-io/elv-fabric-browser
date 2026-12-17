@@ -1164,7 +1164,7 @@ import {observer} from "mobx-react";
 import {useLocation, useParams} from "wouter";
 import {useEffect, useState} from "react";
 import AsyncComponent from "@/components/AsyncComponent";
-import {libraryStore, objectStore, rootStore} from "@/stores";
+import {libraryStore, objectStore, rootStore, typeStore} from "@/stores";
 import {
   Button,
   CopyableField,
@@ -1174,7 +1174,7 @@ import {
   PageHeader,
   ToggleSection
 } from "@/components/Components";
-import {Select, Tabs, Textarea, TextInput, Tooltip} from "@mantine/core";
+import {Progress, Select, Tabs, Textarea, TextInput, Tooltip} from "@mantine/core";
 import ActionsToolbar from "@/components/ActionsToolbar";
 import UrlJoin from "url-join";
 import {AddressToHash, CreateModuleClassMatcher, FormatDateTime, HashToAddress, Percentage} from "@/utils/Helpers";
@@ -1195,12 +1195,17 @@ import ContentBrowser from "@/components/ContentBrowser";
 import InfoIcon from "@/assets/icons/help-circle.svg";
 import RefreshIcon from "@/assets/icons/refresh.svg";
 import DeleteIcon from "@/assets/icons/trash.svg";
+import PictureIcon from "@/assets/icons/image.svg";
+import FileIcon from "@/assets/icons/file.svg";
+import XIcon from "@/assets/icons/x.svg";
+import FileUploadModal from "@/components/FileUploadModal";
 
 const S = CreateModuleClassMatcher(ContentObjectStyles);
 
 const Actions = observer(({Reload}) => {
   const [location, navigate] = useLocation();
   const [showCopyObjectModal, setShowCopyObjectModal] = useState(false);
+  const [showPartsUploadModal, setShowPartsUploadModal] = useState(false);
 
   const userCapKey = `eluv.caps.iusr${AddressToHash(objectStore.currentAccountAddress)}`;
   const hasUserCap = !!(objectStore.object?.meta && objectStore.object?.meta?.[userCapKey]);
@@ -1234,7 +1239,6 @@ const Actions = observer(({Reload}) => {
         actions={[
           {
             label: "Back",
-            type: "link",
             path: objectStore.object.isContentType ?
               "/content-types" :
               UrlJoin("/content", objectStore.libraryId),
@@ -1242,31 +1246,26 @@ const Actions = observer(({Reload}) => {
           },
           {
             label: "Manage",
-            type: "link",
             hidden: !objectStore.object.canEdit,
             path: UrlJoin(location, "edit"),
           },
           {
             label: "Custom Contract",
-            type: "link",
             hidden: !objectStore.object.canEdit || objectStore.object.customContractAddress || !(objectStore.object.isNormalObject || objectStore.object.isContentType),
             path: UrlJoin(location, "deploy"),
           },
           {
             label: "Upload Parts",
-            type: "link",
             hidden: !objectStore.object.canEdit,
-            path: UrlJoin(location, "upload")
+            onClick: () => setShowPartsUploadModal(true)
           },
           {
             label: "Apps",
-            type: "link",
             hidden: !objectStore.object.canEdit,
             path: UrlJoin(location, "apps")
           },
           {
             label: "Copy",
-            type: "button",
             hidden: !objectStore.object.isNormalObject || !objectStore.object.canEdit,
             disabled: !(objectStore.object.isOwner || hasUserCap),
             onClick: () => setShowCopyObjectModal(true),
@@ -1274,7 +1273,6 @@ const Actions = observer(({Reload}) => {
           },
           {
             label: "Delete",
-            type: "button",
             dividerAbove: true,
             hidden: (
               objectStore.object.isContentLibraryObject ||
@@ -1317,6 +1315,20 @@ const Actions = observer(({Reload}) => {
                   navigate(UrlJoin("/content", libraryId, id));
                 }
               });
+            }}
+          />
+      }
+      {
+        !showPartsUploadModal ? null :
+          <FileUploadModal
+            path="/"
+            type="parts"
+            Close={success => {
+              setShowPartsUploadModal(false);
+
+              if(success) {
+                Reload();
+              }
             }}
           />
       }
@@ -1647,27 +1659,39 @@ const ObjectParts = observer(({version}) => {
   return (
     <div className={S("stack")}>
       {
-        version.parts.map((part, partNumber) => (
-          <div key={part.hash + "-" + partNumber} className={S("indented")}>
-            <LabelledField label="Hash">
-              { part.hash }
-            </LabelledField>
+        version.parts.map((part, partNumber) => {
+          const partName = objectStore.object.meta?.["eluv-fb.parts"]?.[part.hash];
 
-            <LabelledField label="Size">
-              { PrettyBytes(part.size) }
-            </LabelledField>
+          return (
+            <div key={part.hash + "-" + partNumber} className={S("indented")}>
+              {
+                !partName ? null :
+                  <LabelledField label="Name">
+                    {partName}
+                  </LabelledField>
+              }
 
-            <LabelledField label="Download">
-              <DownloadPart
-                libraryId={objectStore.libraryId}
-                objectId={objectStore.objectId}
-                versionHash={version.hash}
-                partHash={part.hash}
-                DownloadMethod={objectStore.DownloadPart}
-              />
-            </LabelledField>
-          </div>
-        ))
+              <LabelledField label="Hash" copyValue={part.hash}>
+                {part.hash}
+              </LabelledField>
+
+              <LabelledField label="Size">
+                {PrettyBytes(part.size)}
+              </LabelledField>
+
+              <LabelledField label="Download">
+                <DownloadPart
+                  libraryId={objectStore.libraryId}
+                  objectId={objectStore.objectId}
+                  versionHash={version.hash}
+                  partHash={part.hash}
+                  partName={partName}
+                  DownloadMethod={objectStore.DownloadPart}
+                />
+              </LabelledField>
+            </div>
+          );
+        })
       }
     </div>
   );

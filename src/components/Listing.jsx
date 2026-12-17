@@ -10,8 +10,6 @@ import {observer} from "mobx-react";
 
 let ListingOptions = {};
 
-import {libraryStore} from "@/stores";
-
 class Listing extends React.Component {
 
   // Include intent when calling provided load method

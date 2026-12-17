@@ -114,7 +114,7 @@ const ActionsToolbar = observer(({
           label={label}
           onClick={onClick}
           key={key || index}
-          size={size || "md"}
+          size={size || "sm"}
           variant={variant || "light"}
         />
       );

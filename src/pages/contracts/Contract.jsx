@@ -102,23 +102,18 @@ class Contract extends React.Component {
           actions={[
             {
               label: "Back",
-              type: "link",
               path: "/contracts/saved",
-              className: "secondary"
             },
             {
               label: "Edit Contract",
-              type: "link",
               path: UrlJoin(this.props.match.url, "edit")
             },
             {
               label: "Deploy Contract",
-              type: "link",
               path: UrlJoin(this.props.match.url, "deploy")
             },
             {
               label: "Delete Contract",
-              type: "button",
               onClick: () => this.DeleteContract(),
               className: "danger",
               dividerAbove: true

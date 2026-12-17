@@ -1,12 +1,12 @@
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import UrlJoin from "url-join";
 import Path from "path";
 import {observer} from "mobx-react";
 import JSONField from "@/components/JSONField";
 import ActionsToolbar from "@/components/ActionsToolbar";
-import {libraryStore, objectStore, routeStore} from "@/stores";
+import {libraryStore, objectStore, routeStore, typeStore} from "@/stores";
 import {CopyableField, Linkish, PageHeader, LabelledField, Button} from "@/components/Components";
-import {Tabs} from "@mantine/core";
+import {MultiSelect, Tabs} from "@mantine/core";
 import {useLocation, useParams} from "wouter";
 import AsyncComponent from "@/components/AsyncComponent";
 import DataTable from "@/components/DataTable";
@@ -19,12 +19,66 @@ import VideoIcon from "@/assets/icons/video.svg";
 import ContentLibraryGroups from "@/pages/content/ContentLibraryGroups";
 import ContentBrowser from "@/components/ContentBrowser";
 import {Confirm} from "@/components/Confirm";
+import {FormModal} from "@/components/Form";
 
 const S = CreateModuleClassMatcher();
+
+const ContentLibraryTypesForm = observer(({Reload, Close}) => {
+  const [typeIds, setTypeIds] = useState(undefined);
+
+  useEffect(() => {
+    (async () => {
+      await libraryStore.ContentLibrary({
+        libraryId: libraryStore.libraryId
+      });
+
+      await typeStore.ContentTypes();
+
+      setTypeIds(Object.values(libraryStore.library.types).map(type => type.id));
+    })();
+  }, []);
+
+  return (
+    <FormModal
+      loading={!typeIds}
+      modalProps={{
+        opened: true,
+        centered: true
+      }}
+      legend={`Configure Content Types for ${libraryStore.library?.name || libraryStore.libraryId}`}
+      onSubmit={async () => {
+        await libraryStore.UpdateContentLibraryTypes({
+          libraryId: libraryStore.libraryId,
+          typeIds
+        });
+
+        Reload();
+      }}
+      Close={Close}
+    >
+      <MultiSelect
+        label="Content Types"
+        value={typeIds}
+        onChange={values => setTypeIds(values)}
+        data={
+          typeStore.allTypes
+            .slice()
+            .sort((a, b) => (a.name || `zzz${a.hash}`).toLowerCase() < (b.name || `zzz${b.hash}`).toLowerCase() ? -1 : 1)
+            .map(type => ({
+              label: type.name,
+              value: type.id
+            }))
+        }
+      />
+    </FormModal>
+  );
+});
+
 
 const Actions = observer(({Reload}) => {
   const [, navigate] = useLocation();
   const [showCopyObjectModal, setShowCopyObjectModal] = useState(false);
+  const [showContentTypesForm, setShowContentTypesForm] = useState(false);
 
   return (
     <>
@@ -39,31 +93,26 @@ const Actions = observer(({Reload}) => {
         actions={[
           {
             label: "Back",
-            type: "link",
             path: Path.dirname(routeStore.path),
             variant: "secondary"
           },
           {
             label: "Manage",
-            type: "link",
             hidden: !(libraryStore.library.isOwner || libraryStore.library.isManager),
             path: UrlJoin(routeStore.path, "edit"),
           },
           {
             label: "Types",
-            type: "link",
             hidden: !libraryStore.library.isOwner,
-            path: UrlJoin(routeStore.path, "types")
+            onClick: () => setShowContentTypesForm(true)
           },
           {
             label: libraryStore.library.isContentSpaceLibrary ? "New Content Type" : "Create",
-            type: "link",
             hidden: !libraryStore.library.canContribute,
             path: UrlJoin(routeStore.path, "create")
           },
           {
             label: "Create From Existing",
-            type: "button",
             hidden: libraryStore.library.isContentSpaceLibrary || !(libraryStore.library.isManager && libraryStore.library.canContribute),
             onClick: () => setShowCopyObjectModal(true)
           }
@@ -90,6 +139,13 @@ const Actions = observer(({Reload}) => {
                 }
               });
             }}
+          />
+      }
+      {
+        !showContentTypesForm ? null :
+          <ContentLibraryTypesForm
+            Close={() => setShowContentTypesForm(false)}
+            Reload={Reload}
           />
       }
     </>

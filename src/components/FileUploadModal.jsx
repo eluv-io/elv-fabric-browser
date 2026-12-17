@@ -51,6 +51,7 @@ const Upload = observer(({path, selectedFiles, setSelectedFiles}) => {
               filepath,
               size: file.size,
               formatted: {
+                name: file.name,
                 path: filepath,
                 type: "file",
                 mime_type: file.type,
@@ -88,7 +89,7 @@ const Upload = observer(({path, selectedFiles, setSelectedFiles}) => {
   );
 });
 
-const Files = observer(({selectedFiles, setSelectedFiles, uploading, progress}) => {
+export const Files = observer(({selectedFiles, setSelectedFiles, uploading, progress}) => {
   const [loadKey, setLoadKey] = useState(1);
   const [records, setRecords] = useState({totalRecords: 0, records: []});
 
@@ -100,7 +101,7 @@ const Files = observer(({selectedFiles, setSelectedFiles, uploading, progress}) 
           return a.size < b.size ? -1 : 1;
         }
 
-        return a.filename.toLowerCase() < b.filename.toLowerCase() ? -1 : 1
+        return a.filename.toLowerCase() < b.filename.toLowerCase() ? -1 : 1;
       });
 
     if(sortDirection === "desc") {
@@ -180,15 +181,16 @@ const Files = observer(({selectedFiles, setSelectedFiles, uploading, progress}) 
   );
 });
 
-const FileUploadModal = observer(({path, Close}) => {
+const FileUploadModal = observer(({path="", type="files", Close}) => {
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [encrypt, setEncrypt] = useState(false);
   const [progress, setProgress] = useState(undefined);
   const [uploading, setUploading] = useState(false);
 
+  console.log(progress);
   return (
     <FormModal
-      legend="Upload Files"
+      legend={type === "files" ? "Upload Files" : "Upload Parts"}
       disabled={selectedFiles.length === 0}
       modalProps={{
         opened: true,
@@ -200,30 +202,42 @@ const FileUploadModal = observer(({path, Close}) => {
       onSubmit={async () => {
         setUploading(true);
         try {
-          await objectStore.UploadFiles({
-            libraryId: objectStore.libraryId,
-            objectId: objectStore.objectId,
-            path,
-            fileList: selectedFiles.map(file => file.formatted),
-            encrypt,
-            callback: status => {
-              let newProgress = {};
-              let totalUploaded = 0;
-              let totalSize = 0;
-              Object.keys(status).forEach(key => {
-                newProgress[key] = ((status[key].uploaded || 0) / (status[key].total || 1)) * 100
+          const Callback = status => {
+            let newProgress = {};
+            let totalUploaded = 0;
+            let totalSize = 0;
+            Object.keys(status).forEach(key => {
+              newProgress[key] = ((status[key].uploaded || 0) / (status[key].total || 1)) * 100
 
-                totalUploaded += (status[key].uploaded || 0);
-                totalSize += (status[key].total || 0);
-              });
+              totalUploaded += (status[key].uploaded || 0);
+              totalSize += (status[key].total || 0);
+            });
 
-              setProgress({
-                totalUploaded,
-                totalSize,
-                fileProgress: newProgress
-              });
-            }
-          });
+            setProgress({
+              totalUploaded,
+              totalSize,
+              fileProgress: newProgress
+            });
+          };
+
+          if(type === "files") {
+            await objectStore.UploadFiles({
+              libraryId: objectStore.libraryId,
+              objectId: objectStore.objectId,
+              path,
+              fileList: selectedFiles.map(file => file.formatted),
+              encrypt,
+              callback: Callback
+            });
+          } else if(type === "parts") {
+            await objectStore.UploadParts({
+              libraryId: objectStore.libraryId,
+              objectId: objectStore.objectId,
+              files: selectedFiles.map(file => file.formatted),
+              encrypt,
+              callback: Callback
+            });
+          }
 
           await objectStore.FinalizeContentObject({
             libraryId: objectStore.libraryId,

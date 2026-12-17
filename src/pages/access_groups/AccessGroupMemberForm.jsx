@@ -56,9 +56,7 @@ class AccessGroupMemberForm extends React.Component {
           actions={[
             {
               label: "Back",
-              type: "link",
-              path: Path.dirname(this.props.match.url),
-              className: "secondary"
+              path: Path.dirname(this.props.match.url)
             }
           ]}
         />

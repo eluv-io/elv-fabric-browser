@@ -133,6 +133,7 @@ const DataTable = observer(({
               {rightActions}
               <IconButton
                 icon={RefreshIcon}
+                size="sm"
                 variant="light"
                 onClick={async () => {
                   Reload && await Reload();

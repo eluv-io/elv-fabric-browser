@@ -530,44 +530,47 @@ MergeMetadata = flow(function * ({
 
   UploadParts = flow(function * ({libraryId, objectId, files, encrypt=false, callback}) {
     let parts = {};
-    const contentDraft = yield Fabric.EditContentObject({libraryId, objectId});
+    const writeToken = yield this.EditContentObject({libraryId, objectId, action: "Upload parts"});
+
+    let progress = {};
+    files.forEach(({path, size}) => {
+      progress[path] = { uploaded: 0, total: size };
+    });
 
     yield Array.from(files).limitedMap(
       concurrentUploads,
       async file => {
         let partCallback;
         if(callback) {
-          partCallback = ({uploaded, total}) => callback({uploaded, total, filename: file.name});
+          partCallback = ({uploaded, total}) => {
+            progress[file.path] = {uploaded, total};
+            callback(progress);
+          };
         }
 
-        parts[file.name] = (
+        const hash = (
           await Fabric.UploadPart({
             libraryId,
             objectId,
-            writeToken: contentDraft.write_token,
-            file,
+            writeToken,
+            file: file.data,
             encrypt,
             chunkSize: 10000000,
             callback: partCallback
           })
         ).part.hash;
+
+        parts[file.name] = hash;
+        parts[hash] = file.name;
       }
     );
 
     yield Fabric.MergeMetadata({
       libraryId,
       objectId,
-      writeToken: contentDraft.write_token,
+      writeToken,
       metadataSubtree: "eluv-fb.parts",
       metadata: parts
-    });
-
-    yield Fabric.FinalizeContentObject({
-      libraryId,
-      objectId,
-      writeToken: contentDraft.write_token,
-      commitMessage: "Upload parts",
-      awaitCommitConfirmation: false
     });
 
     const partsText = files.length > 1 ? "parts" : "part";

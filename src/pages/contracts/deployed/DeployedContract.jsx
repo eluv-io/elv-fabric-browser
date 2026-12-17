@@ -265,18 +265,15 @@ const Actions = observer(({Reload}) => {
         actions={[
           {
             label: "Back",
-            type: "link",
             path: Path.dirname(routeStore.path),
             variant: "secondary"
           },
           {
             label: "Transfer Funds",
-            type: "link",
             onClick: () => setShowFundsModal(true)
           },
           {
             label: "Contract Events",
-            type: "link",
             path: UrlJoin(routeStore.path, "events")
           },
           /*
